@@ -214,3 +214,49 @@ def test_acao_fora_do_caso_e_recusada(estado):
 def test_somar_meses():
     assert somar_meses(date(2025, 11, 10), 12) == date(2026, 11, 10)
     assert somar_meses(date(2027, 8, 31), 6) == date(2028, 2, 29)
+
+
+@pytest.mark.parametrize(
+    ("parametros", "preco"),
+    [
+        ({}, "preço a confirmar"),
+        ({"preco": ""}, "preço a confirmar"),
+        ({"preco": "R$ 1.497,00", "pagamento": "vista"}, "R$ 1.497 à vista"),
+        ({"preco": "999,90"}, "R$ 999,90 à vista"),
+        ({"preco": "R$ 1.000,00", "pagamento": "parcelado", "parcelas": "12"}, "12x de R$ 83,33"),
+        ({"preco": "1497", "pagamento": "parcelado", "parcelas": 12}, "12x de R$ 124,75"),
+        ({"preco": "10,01", "pagamento": "parcelado", "parcelas": 2}, "2x de R$ 5,01"),
+    ],
+)
+def test_preco_da_oferta(estado, parametros, preco):
+    novo, _ = executar_acao(estado, JANEIRO, "cadastrar_oferta", parametros)
+    assert novo.ofertas[-1].preco == preco
+
+
+@pytest.mark.parametrize(
+    "parametros",
+    [
+        {"grupo": "Grupo inexistente"},
+        {"duracao_meses": "1e1"},
+        {"duracao_meses": "12.0"},
+        {"duracao_meses": "61"},
+        {"pagamento": "parcelado", "preco": "1000"},
+        {"pagamento": "parcelado", "preco": "1000", "parcelas": 1},
+        {"pagamento": "parcelado", "preco": "", "parcelas": "12"},
+        {"preco": "desconhecido"},
+        {"preco": "R$ 0,00"},
+    ],
+)
+def test_cadastro_invalido_nao_libera_acessos(estado, parametros):
+    with pytest.raises(ErroDeNegocio):
+        executar_acao(estado, JANEIRO, "cadastrar_oferta", parametros)
+    assert not achar_membro(estado, "elisa.rocha@exemplo.com")
+
+
+def test_grupos_disponiveis_na_comunidade(estado):
+    estado.membros[0].grupos.append("Conversação")
+    caso = next(x for x in conciliar(estado) if x.id == JANEIRO)
+    assert caso.dados["grupos"] == ["Alunos", "Conversação"]
+    assert caso.dados["grupo"] == "Alunos"
+    novo, _ = executar_acao(estado, JANEIRO, "cadastrar_oferta", {"grupo": "Conversação"})
+    assert achar_membro(novo, "elisa.rocha@exemplo.com").grupos == ["Conversação"]

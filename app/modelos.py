@@ -35,7 +35,7 @@ class Venda(Modelo):
 
 class Oferta(Modelo):
     oferta: str
-    preco: str = "a confirmar"
+    preco: str = "preço a confirmar"
     grupo: str
     duracao_meses: int = Field(ge=1, le=60)
 

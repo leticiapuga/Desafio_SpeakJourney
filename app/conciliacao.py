@@ -53,6 +53,8 @@ def _tem_acesso(estado: Estado, venda: Venda) -> bool:
 
 
 def _ofertas_nao_cadastradas(estado: Estado) -> list[Excecao]:
+    grupos = sorted({grupo for membro in estado.membros for grupo in membro.grupos if grupo})
+    sugerido = "Alunos" if "Alunos" in grupos else next(iter(grupos), "")
     por_oferta: dict[str, list[Venda]] = {}
     for v in estado.vendas:
         if v.status == "aprovada" and achar_oferta(estado, v.oferta) is None:
@@ -74,7 +76,7 @@ def _ofertas_nao_cadastradas(estado: Estado) -> list[Excecao]:
                 confianca="média",
                 requer_confirmacao=True,
                 acoes=[Acao(id="cadastrar_oferta", rotulo="Cadastrar e liberar acessos", principal=True)],
-                dados={"oferta": oferta, "grupo": "Alunos", "duracao_meses": 12, "preco": "a confirmar"},
+                dados={"oferta": oferta, "grupo": sugerido, "grupos": grupos, "duracao_meses": 12},
             )
         )
     return excecoes

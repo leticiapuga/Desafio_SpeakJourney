@@ -20,6 +20,7 @@ from app.base import (
 )
 from app.conciliacao import ACOES_AUTOMATICAS, conciliar
 from app.modelos import Chamado, Estado, Excecao, Mensagem, Oferta, Pedido, Quem, Venda
+from app.operacao import preco_do_cadastro
 
 NAO_IDENTIFICADO = "Aluno não identificado"
 
@@ -157,17 +158,20 @@ def _venda(estado: Estado, excecao: Excecao) -> Venda:
 def _cadastrar_oferta(estado: Estado, excecao: Excecao, parametros: dict[str, Any], quem: Quem) -> str:
     dados = {
         **excecao.dados,
-        **{k: v for k, v in parametros.items() if k in ("grupo", "duracao_meses", "preco")},
+        **{k: v for k, v in parametros.items() if k in ("grupo", "duracao_meses")},
     }
     grupo = str(dados["grupo"]).strip()
-    if not grupo:
-        raise ErroDeNegocio("Informe o grupo da oferta.")
+    if grupo not in excecao.dados["grupos"]:
+        raise ErroDeNegocio("Escolha um grupo existente na comunidade.")
+    meses = str(dados["duracao_meses"])
+    if not meses.isascii() or not meses.isdigit():
+        raise ErroDeNegocio("Informe os meses de curso usando apenas números inteiros.")
     try:
         oferta = Oferta(
             oferta=dados["oferta"],
             grupo=grupo,
             duracao_meses=dados["duracao_meses"],
-            preco=str(dados["preco"]).strip() or "a confirmar",
+            preco=preco_do_cadastro(parametros),
         )
     except ValidationError as erro:
         raise ErroDeNegocio("A duração precisa ser um número de 1 a 60 meses.") from erro

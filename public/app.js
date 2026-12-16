@@ -314,20 +314,118 @@ function retorno(c) {
   </article>`;
 }
 
+function formularioOferta({ grupos, grupo, duracao_meses }) {
+  return `<form class="cadastro-oferta mt-4" autocomplete="off">
+    <fieldset>
+      <legend class="font-bold mb-2">Dados da oferta</legend>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label>Grupo
+          <select name="grupo" class="campo w-full mt-1" required>
+            ${grupos.map((g) => `<option ${g === grupo ? "selected" : ""}>${esc(g)}</option>`).join("")}
+          </select>
+        </label>
+        <label>Meses de curso
+          <input name="duracao_meses" class="campo w-full mt-1" value="${esc(duracao_meses)}" inputmode="numeric" pattern="[0-9]+" required>
+        </label>
+        <label>Preço total <span class="text-suave font-normal">(opcional)</span>
+          <input name="preco" inputmode="decimal" placeholder="R$ 0,00" class="campo w-full mt-1">
+        </label>
+        <label>Pagamento
+          <select name="pagamento" class="campo w-full mt-1">
+            <option value="vista">À vista</option>
+            <option value="parcelado">Parcelado</option>
+          </select>
+        </label>
+        <label hidden>Número de parcelas
+          <input name="parcelas" inputmode="numeric" pattern="[0-9]+" placeholder="Ex. 12" class="campo w-full mt-1" required disabled>
+        </label>
+        <output class="self-end py-3 text-ceu font-bold" aria-live="polite"></output>
+      </div>
+    </fieldset>
+  </form>`;
+}
+
+const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+function atualizarPreco(form, finalizar = false) {
+  const { preco, pagamento, parcelas, duracao_meses: meses } = form.elements;
+  const parcelado = pagamento.value === "parcelado";
+  parcelas.disabled = !parcelado;
+  parcelas.closest("label").hidden = !parcelado;
+  preco.required = parcelado;
+  meses.setCustomValidity(+meses.value >= 1 && +meses.value <= 60 ? "" : "Informe de 1 a 60 meses.");
+
+  const [inteiro, fracao = ""] = preco.value.split(",");
+  const total = Number(inteiro.replace(/\D/g, "")) * 100 + Number(fracao.padEnd(2, "0"));
+  const n = Number(parcelas.value);
+  const minimo = parcelado && n >= 2 ? n : 1;
+  preco.setCustomValidity(
+    preco.value && total < minimo ? "Cada pagamento deve valer pelo menos R$ 0,01." : "",
+  );
+  parcelas.setCustomValidity(parcelado && n < 2 ? "Informe pelo menos 2 parcelas." : "");
+  if (finalizar && preco.value) preco.value = moeda.format(total / 100).replace(/\s/g, " ");
+  form.querySelector("output").textContent =
+    parcelado && n >= 2 && total >= n
+      ? `${n}x de ${moeda.format(Math.round(total / n) / 100).replace(/\s/g, " ")}`
+      : "";
+}
+
+function mascararReais(campo) {
+  const original = campo.value;
+  const cursor = campo.selectionStart;
+  const antes = original.slice(0, cursor).replace(/[^0-9,]/g, "").length;
+  const limpo = original.replace(/[^0-9,]/g, "");
+  if (!limpo) {
+    campo.value = "";
+    return;
+  }
+  const [inteiro, fracao] = limpo.split(",");
+  const reais = Number(inteiro || "0").toLocaleString("pt-BR");
+  campo.value = "R$ " + reais + (fracao === undefined ? "" : "," + fracao.slice(0, 2));
+  if (cursor === original.length) return;
+  let pos = 3,
+    vistos = 0;
+  while (pos < campo.value.length && vistos < antes) {
+    if (/[0-9,]/.test(campo.value[pos])) vistos++;
+    pos++;
+  }
+  campo.setSelectionRange(pos, pos);
+}
+
+$("tela-equipe").addEventListener("input", ({ target }) => {
+  const form = target.closest(".cadastro-oferta");
+  if (!form) return;
+  if (target.name === "preco") mascararReais(target);
+  if (["duracao_meses", "parcelas"].includes(target.name)) {
+    target.value = target.value.replace(/\D/g, "");
+  }
+  atualizarPreco(form);
+});
+$("tela-equipe").addEventListener("focusout", ({ target }) => {
+  if (target.name === "preco") atualizarPreco(target.form, true);
+});
+
+function descreverOferta(o) {
+  // Simulações anteriores aceitavam preços digitados livremente, como "1497".
+  const partes = /^(?:([0-9]+)x\s*de\s*)?(?:R\$\s*)?(\d{1,12}|\d{1,3}(?:\.\d{3}){1,3})(?:,(\d{1,2}))?(?:\s*à vista)?$/i.exec(o.preco?.trim());
+  let preco = "preço a confirmar";
+  if (partes) {
+    const [, parcelas, reais, centavos = ""] = partes;
+    const valor = Number(reais.replace(/\./g, "") + "." + centavos);
+    const formatado = moeda.format(valor).replace(/\s/g, " ");
+    preco = parcelas ? parcelas + "x de " + formatado : formatado.replace(/,00$/, "") + " à vista";
+  }
+  return [o.oferta, preco, o.grupo, `${o.duracao_meses} ${o.duracao_meses === 1 ? "mês" : "meses"}`].join(
+    " · ",
+  );
+}
+
 function cartaoCaso(x) {
   const [titulo, texto] = emPortuguesClaro(x);
   const chamados = chamadosDoCaso(x);
   // Remover e descartar ficam em "Mais opções" quando há um caminho recomendado mais brando.
   const aVista = x.tipo === "email_diferente" ? x.acoes : x.acoes.slice(0, 1);
   const escondidas = x.acoes.filter((a) => !aVista.includes(a));
-  const campo = (nome, rotulo, extra = "") =>
-    `<label class="block"><span class="block mb-1">${rotulo}</span><input name="${nome}" value="${esc(x.dados[nome])}" ${extra} class="campo w-full"></label>`;
-  const formulario =
-    x.tipo !== "oferta_nao_cadastrada"
-      ? ""
-      : `
-    <p class="mt-2 mb-3">Dados sugeridos para o cadastro</p>
-    <div class="grid sm:grid-cols-3 gap-3 mb-3">${campo("grupo", "Grupo")}${campo("duracao_meses", "Meses de curso", 'type="number" min="1" max="60"')}${campo("preco", "Preço")}</div>`;
+  const formulario = x.tipo === "oferta_nao_cadastrada" ? formularioOferta(x.dados) : "";
   return `
     <article id="caso-${esc(x.id)}" tabindex="-1" class="cartao p-5" data-excecao="${esc(x.id)}">
       ${chamados.length ? etiqueta("Também pediu ajuda no chat") : ""}
@@ -517,7 +615,7 @@ function desenharOfertas(estado) {
       <h2 class="font-bold text-lg mb-3">Conferir se uma oferta existe</h2>
       <label>Nome da oferta<input class="campo w-full" id="consulta-oferta" placeholder="Ex. Oferta Janeiro"></label>
       <p class="mt-2 break-words" role="status" id="situacao-oferta"></p>
-      <ul class="mt-3 text-sm text-suave break-words">${estado.ofertas.map((o) => `<li>${esc(o.oferta)} · ${esc(o.preco)} · ${esc(o.grupo)} · ${o.duracao_meses} meses</li>`).join("")}</ul>
+      <ul class="mt-3 text-sm text-suave break-words">${estado.ofertas.map((o) => `<li>${esc(descreverOferta(o))}</li>`).join("")}</ul>
     </section>`;
   $("consulta-oferta").value = consulta;
   conferirOferta();
@@ -800,7 +898,7 @@ function conferirOferta() {
   $("situacao-oferta").textContent = !nome
     ? ""
     : oferta
-      ? `Cadastro encontrado. Confira o grupo ${oferta.grupo} e a duração de ${oferta.duracao_meses} meses.`
+      ? descreverOferta(oferta)
       : "Cadastro não encontrado. Confira a grafia ou use a opção de simular lançamento acima.";
 }
 
@@ -824,9 +922,12 @@ document.addEventListener("click", async (ev) => {
     return chamar("acao", { estado: dados.estado, acao: "concluir_chamado", chamado_id: Number(d.concluir) });
   if (d.acao) {
     const cartao = b.closest("[data-excecao]");
-    const parametros = Object.fromEntries(
-      [...cartao.querySelectorAll("input")].map((i) => [i.name, i.value]),
-    );
+    const form = cartao.querySelector(".cadastro-oferta");
+    if (form) {
+      atualizarPreco(form, true);
+      if (!form.reportValidity()) return;
+    }
+    const parametros = form ? Object.fromEntries(new FormData(form)) : {};
     const texto = cartao.querySelector("[data-texto]");
     if (texto) parametros.mensagem = texto.value;
     const r = await chamar("acao", {
