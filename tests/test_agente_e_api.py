@@ -586,3 +586,36 @@ def test_reembolso_antes_do_envio_invalida_rascunho(estado):
     assert not final.chamados[0].rascunho
     assert final.chamados[0].status == "aberto"
     assert not final.conversa.confirmar_acesso
+
+
+def test_resumo_de_remocoes_e_data_do_evento_b():
+    api = TestClient(app)
+    dados = api.get("/api/seed").json()
+    linhas = dados["relatorio"]
+    assert sum(linha["removido"] for linha in linhas) == 3
+    assert not any(linha["semana"] for linha in linhas)
+    assert next(linha for linha in linhas if linha["id"] == "V010")["data"] == "2026-11-28"
+    estado = dados["estado"]
+    next(v for v in estado["vendas"] if v["id_venda"] == "V010")["data_reembolso"] = None
+    antigo = api.post("/api/conciliar", json={"estado": estado}).json()
+    assert antigo["relatorio"] == linhas
+
+
+def test_reembolso_sem_remocao_nao_inflaciona_resumo(estado):
+    from app.operacao import relatorio
+
+    assert not any(linha["removido"] for linha in relatorio(estado))
+
+
+def test_lancamento_usa_nome_informado():
+    api = TestClient(app)
+    estado = api.get("/api/seed").json()["estado"]
+    dados = api.post("/api/catalogo", json={"estado": estado, "nome": "  Férias de julho  "}).json()
+    assert dados["estado"]["ofertas"][-1]["oferta"] == "Férias de julho"
+
+
+@pytest.mark.parametrize("nome", ["   ", "Programa Anual", "oferta janeiro"])
+def test_lancamento_preserva_ofertas_e_vendas_pendentes(nome):
+    api = TestClient(app)
+    estado = api.get("/api/seed").json()["estado"]
+    assert api.post("/api/catalogo", json={"estado": estado, "nome": nome}).status_code == 400

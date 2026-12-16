@@ -69,6 +69,7 @@ class RegistroLog(Modelo):
     acao: str
     motivo: str
     resolveu_sozinho: bool = False
+    venda_removida: str | None = None
 
 
 class Pedido(Modelo):
@@ -193,6 +194,10 @@ class EntradaWebhook(Modelo):
 
 class EntradaConciliar(Modelo):
     estado: Estado
+
+
+class EntradaCampanha(EntradaConciliar):
+    nome: str | None = Field(default=None, max_length=80)
 
 
 class EntradaAcao(Modelo):

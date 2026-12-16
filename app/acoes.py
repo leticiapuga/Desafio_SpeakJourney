@@ -206,7 +206,7 @@ def _executar(estado: Estado, excecao: Excecao, acao: str, parametros: dict[str,
             "reembolsado_com_acesso": f"venda {aluno.id_venda} reembolsada",
             "contrato_vencido": f"contrato da venda {aluno.id_venda} vencido",
         }.get(excecao.tipo, "sem venda correspondente")
-        remover_acesso(estado, email, quem, motivo)
+        remover_acesso(estado, email, quem, motivo, venda_id=aluno.id_venda)
         if excecao.tipo in ("reembolsado_com_acesso", "contrato_vencido"):
             _fechar_pedidos_de_quem_saiu(estado, email, quem)
         return f"Acesso removido: {aluno.nome}."

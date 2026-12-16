@@ -48,7 +48,7 @@ const WEBHOOKS = [
   {
     plataforma: "B",
     titulo: "Reembolso (plataforma B)",
-    nota: "Júlia, do Anexo E. Já constava como reembolsada: completa a data.",
+    nota: "Júlia, do Anexo E. Reembolso registrado em 28/11/2026.",
     payload: {
       tipo: "reembolso",
       id_venda: "V010",
@@ -304,7 +304,7 @@ function proposta(x) {
 
 function retorno(c) {
   const nome = esc(nomeDoChamado(c));
-  return `<article class="cartao p-5" data-retorno="${c.id}">
+  return `<article id="chamado-${c.id}" tabindex="-1" class="cartao p-5" data-retorno="${c.id}">
     <p class="text-sm font-bold text-emerald-800">Acesso liberado · Resposta pendente</p>
     <h3 class="text-lg font-bold mt-1">Conversa com ${nome}</h3>
     <p class="text-sm text-suave break-all">${esc(c.aluno)} · Chamado nº ${c.id}</p>
@@ -329,7 +329,7 @@ function cartaoCaso(x) {
     <p class="mt-2 mb-3">Dados sugeridos para o cadastro</p>
     <div class="grid sm:grid-cols-3 gap-3 mb-3">${campo("grupo", "Grupo")}${campo("duracao_meses", "Meses de curso", 'type="number" min="1" max="60"')}${campo("preco", "Preço")}</div>`;
   return `
-    <article class="cartao p-5" data-excecao="${esc(x.id)}">
+    <article id="caso-${esc(x.id)}" tabindex="-1" class="cartao p-5" data-excecao="${esc(x.id)}">
       ${chamados.length ? etiqueta("Também pediu ajuda no chat") : ""}
       <h3 class="text-lg font-bold text-noite">${titulo}</h3>
       <p class="mt-1 text-suave">${texto}</p>
@@ -349,7 +349,7 @@ function cartaoCaso(x) {
 function cartaoChamado(c) {
   if (c.retorno_venda) return retorno(c);
   return `
-    <article class="cartao p-5">
+    <article id="chamado-${c.id}" tabindex="-1" class="cartao p-5">
       ${c.pedidos.some((p) => p.mensagem) ? etiqueta("Pediu ajuda no chat") : ""}
       <h3 class="text-lg font-bold text-noite">${esc(juntar([...new Set(c.pedidos.map((p) => p.assunto))]))}</h3>
       <p class="text-suave break-words">${esc(c.aluno)}</p>
@@ -359,9 +359,10 @@ function cartaoChamado(c) {
 }
 
 function desenharRelatorio(linhas) {
-  const semana = linhas.filter((l) => l.semana);
+  const removidos = linhas.filter((linha) => linha.removido);
+  const semana = removidos.filter((linha) => linha.semana);
   $("tela-relatorio").innerHTML =
-    `<h1>Reembolsos e vencimentos</h1><div class="cartao p-6"><strong>${semana.length} nos últimos 7 dias</strong>
+    `<h1>Reembolsos e vencimentos</h1><div class="cartao p-6"><strong>${removidos.length} ${removidos.length === 1 ? "removido" : "removidos"} · ${semana.length} nesta semana</strong>
       <p class="text-sm text-suave my-2">De 09 a 15/12/2026 · atualização automática a cada evento da simulação. Registros sem data ficam fora da contagem semanal.</p>
       ${linhas.map((l) => `<p class="py-2 break-words"><strong>${esc(l.nome)}</strong> · ${esc(l.motivo)} · ${dataBr(l.data) || "Data não informada"}<br><span class="text-sm">${l.semana ? "Nesta semana" : "Histórico"} · Comunidade agora · ${esc(l.grupos)}</span></p>`).join("")}
       <label class="block my-2"><input id="incluir-historico" type="checkbox"> Incluir histórico e registros sem data</label>
@@ -408,32 +409,73 @@ function exportarRelatorio() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+function casosDaVenda(venda) {
+  const emails = new Set([venda.email_compra, venda.email_comunidade].filter(Boolean));
+  const casos = dados.excecoes.filter(
+    (x) => x.requer_confirmacao && x.alunos.some((a) => a.id_venda === venda.id_venda || emails.has(a.email)),
+  );
+  const links = new Map();
+  for (const caso of casos) {
+    const outro = caso.dados.email_comunidade;
+    if (outro) emails.add(outro);
+    links.set("caso-" + caso.id, { titulo: caso.titulo, outro });
+  }
+  for (const c of dados.estado.chamados) {
+    if (c.status !== "aberto" || !emails.has(c.aluno)) continue;
+    const agrupado = dados.excecoes.some((x) => x.requer_confirmacao && x.id === c.excecao_id);
+    const id = agrupado ? "caso-" + c.excecao_id : "chamado-" + c.id;
+    if (!links.has(id)) links.set(id, { titulo: "Chamado nº " + c.id });
+  }
+  return [...links].map(([id, info]) => ({ id, ...info }));
+}
+
+function linksDaFila(casos) {
+  return casos
+    .map(
+      ({ id, titulo, outro }) => `
+    <div class="mt-3 rounded-xl bg-nuvem p-3">
+      ${outro ? `<p>Outro e-mail encontrado na comunidade · <strong>${esc(outro)}</strong></p><p class="text-sm">Identidade ainda não confirmada.</p>` : ""}
+      <a class="font-bold underline text-ceu" href="#equipe?caso=${encodeURIComponent(id)}">Caso aberto na fila →</a>
+      <span class="block text-sm">${esc(titulo)}</span>
+    </div>`,
+    )
+    .join("");
+}
+
 function consultarAluno() {
   const termo = $("buscar-aluno").value.trim().toLowerCase();
   if (!dados) return;
+  if (!termo) {
+    $("ficha").replaceChildren();
+    return;
+  }
   const { vendas, membros, chamados, ofertas } = dados.estado;
-  const resultados = vendas.filter((v) =>
-    [v.nome, v.email_compra, v.email_comunidade, v.id_venda].some((s) => s?.toLowerCase().includes(termo)),
-  );
-  $("ficha").innerHTML = !termo
-    ? ""
-    : resultados
-        .map((v) => {
-          const email = v.email_comunidade || v.email_compra;
-          const membro = membros.find((m) => m.email === email);
-          const oferta = ofertas.find((o) => o.oferta === v.oferta);
-          const pedidos = chamados.filter((c) => [email, v.email_compra].includes(c.aluno));
-          return `<article class="mt-3 border-t border-linha py-3">
+  const resultados = vendas
+    .map((v) => ({ v, casos: casosDaVenda(v) }))
+    .filter(({ v, casos }) =>
+      [v.nome, v.email_compra, v.email_comunidade, v.id_venda, ...casos.map((c) => c.outro)].some((s) =>
+        s?.toLowerCase().includes(termo),
+      ),
+    );
+  $("ficha").innerHTML =
+    resultados
+      .map(({ v, casos }) => {
+        const email = v.email_comunidade || v.email_compra;
+        const membro = membros.find((m) => m.email === email);
+        const oferta = ofertas.find((o) => o.oferta === v.oferta);
+        const pedidos = chamados.filter((c) => [email, v.email_compra].includes(c.aluno));
+        return `<article class="mt-3 border-t border-linha py-3">
       <strong>${esc(v.nome)} · ${esc(v.email_compra)}</strong>
       <p>Plataforma ${esc(v.plataforma)} · ${esc(v.id_venda)} · Compra em ${dataBr(v.data)}</p>
       <p>CRM simulado · ${v.status === "reembolsada" ? "Reembolso confirmado" + (v.data_reembolso ? " em " + dataBr(v.data_reembolso) : " (sem data)") : "Compra aprovada"}</p>
       <p>${esc(v.oferta)} · ${oferta ? esc(oferta.grupo) : "Cadastro pendente"}</p>
       <p>Comunidade · ${esc(membro?.grupos.join(", ") || "Sem grupo")} · ${esc(membro?.nivel || "Sem nível confirmado")}</p>
       ${email !== v.email_compra ? `<p>E-mail vinculado · ${esc(email)}</p>` : ""}
-      <p>Atendimento · ${pedidos.map((c) => "#" + esc(c.id) + " " + (c.status === "concluido" ? "concluído" : "aberto")).join(", ") || "Nenhum chamado"}</p>
+      <p>Atendimento · ${pedidos.map((c) => "#" + esc(c.id) + " " + (c.status === "concluido" ? "concluído" : "aberto")).join(", ") || "Sem pedidos pelo chat"}</p>
+      ${linksDaFila(casos)}
     </article>`;
-        })
-        .join("") || "Nenhuma compra encontrada. Confira o e-mail usado no pagamento.";
+      })
+      .join("") || "Nenhuma compra encontrada. Confira o e-mail usado no pagamento.";
 }
 
 $("buscar-aluno").addEventListener("input", consultarAluno);
@@ -461,16 +503,35 @@ function desenharFila() {
 }
 
 function desenharOfertas(estado) {
-  $("tela-ofertas").innerHTML = `<h1>Ofertas e campanhas</h1><div class="cartao p-6">
-      <p class="my-2">Quando a plataforma informa uma campanha de um produto conhecido, a central importa preço e parcelas. O produto define o grupo e o prazo.</p>
-      <button data-fazer="campanha" class="botao leve">Simular lançamento na plataforma C</button>
-
-      <p class="my-3">Digite o nome que será usado na plataforma de pagamento. A consulta usa as ofertas desta simulação.</p>
+  const consulta = $("consulta-oferta")?.value ?? "";
+  $("tela-ofertas").innerHTML = `<h1>Ofertas e campanhas</h1>
+    <section class="cartao p-6 mb-5">
+      <h2 class="font-bold text-lg">Simular lançamento</h2>
+      <p class="my-2 text-suave">A plataforma C envia uma campanha do Programa Anual. A central importa o preço de 6x de R$ 219,00 e o acesso ao grupo Alunos por 12 meses.</p>
+      <form id="lancamento">
+        <label>Nome da campanha<input class="campo w-full my-2" id="nome-campanha" required maxlength="80" value="Volta às aulas"></label>
+        <button class="botao sol mt-2" type="submit">Simular lançamento</button>
+      </form>
+    </section>
+    <section class="cartao p-6">
+      <h2 class="font-bold text-lg mb-3">Conferir se uma oferta existe</h2>
       <label>Nome da oferta<input class="campo w-full" id="consulta-oferta" placeholder="Ex. Oferta Janeiro"></label>
       <p class="mt-2 break-words" role="status" id="situacao-oferta"></p>
-      <ul class="mt-3 text-sm text-suave">${estado.ofertas.map((o) => `<li>${esc(o.oferta)} · ${esc(o.preco)} · ${esc(o.grupo)} · ${o.duracao_meses} meses</li>`).join("")}</ul>
-    </div>`;
+      <ul class="mt-3 text-sm text-suave break-words">${estado.ofertas.map((o) => `<li>${esc(o.oferta)} · ${esc(o.preco)} · ${esc(o.grupo)} · ${o.duracao_meses} meses</li>`).join("")}</ul>
+    </section>`;
+  $("consulta-oferta").value = consulta;
+  conferirOferta();
 }
+
+$("tela-ofertas").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nome = $("nome-campanha").value.trim();
+  if (!nome) return avisar("Informe o nome da campanha.", true);
+  if (await chamar("catalogo", { estado: dados.estado, nome })) {
+    $("consulta-oferta").value = nome;
+    conferirOferta();
+  }
+});
 
 function desenharHistorico(estado) {
   const feito = [...estado.log].reverse();
@@ -626,6 +687,7 @@ function desenhar() {
   desenharRelatorio(dados.relatorio);
   desenharWebhooks();
   desenharRegistroEDados();
+  if (location.hash.startsWith("#equipe?")) destacarCaso(location.hash.split("?")[1]);
 }
 
 function alternarMenu(aberto) {
@@ -654,7 +716,7 @@ $("trocar-perfil").onclick = () => {
 };
 
 function mostrarTela() {
-  const pedida = location.hash.slice(1);
+  const [pedida, parametros] = location.hash.slice(1).split("?");
   const entrada = !TELAS.includes(pedida);
   document.body.classList.toggle("na-entrada", entrada);
   $("portal").hidden = !entrada;
@@ -682,6 +744,15 @@ function mostrarTela() {
   $("aviso").hidden = true;
   $("mensagens").scrollTop = $("mensagens").scrollHeight;
   scrollTo(0, 0);
+  if (tela === "equipe") destacarCaso(parametros);
+}
+
+function destacarCaso(parametros) {
+  const id = new URLSearchParams(parametros).get("caso");
+  const cartao = id && $(id);
+  if (!cartao || !cartao.matches("#tela-equipe article")) return;
+  cartao.focus({ preventScroll: true });
+  cartao.scrollIntoView({ block: "center" });
 }
 
 async function novaConversa() {
@@ -691,9 +762,6 @@ async function novaConversa() {
 
 const FAZER = {
   "nova-conversa": novaConversa,
-  campanha: async () => {
-    await chamar("catalogo", { estado: dados.estado });
-  },
   relatorio: exportarRelatorio,
   "enviar-webhook": enviarWebhook,
   reiniciar: async () => {
@@ -717,8 +785,11 @@ document.addEventListener("input", (ev) => {
     dados.estado.chamados.find((c) => c.id === id).rascunho = ev.target.value;
     salvarEstado();
   }
-  if (ev.target.id !== "consulta-oferta") return;
-  const nome = ev.target.value.trim();
+  if (ev.target.id === "consulta-oferta") conferirOferta();
+});
+
+function conferirOferta() {
+  const nome = $("consulta-oferta").value.trim();
   const normalizar = (s) =>
     s
       .trim()
@@ -730,8 +801,8 @@ document.addEventListener("input", (ev) => {
     ? ""
     : oferta
       ? `Cadastro encontrado. Confira o grupo ${oferta.grupo} e a duração de ${oferta.duracao_meses} meses.`
-      : "Cadastro não encontrado. Confira a grafia e cadastre a oferta na planilha antes de abrir as vendas.";
-});
+      : "Cadastro não encontrado. Confira a grafia ou use a opção de simular lançamento acima.";
+}
 
 document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("button");

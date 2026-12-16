@@ -121,7 +121,15 @@ def membro_parecido(estado: Estado, venda: Venda) -> Membro | None:
 # --- Alterações no estado (sempre com registro no log) ---
 
 
-def registrar(estado: Estado, quem: Quem, acao: str, motivo: str, resolveu_sozinho: bool = False) -> None:
+def registrar(
+    estado: Estado,
+    quem: Quem,
+    acao: str,
+    motivo: str,
+    resolveu_sozinho: bool = False,
+    *,
+    venda_removida: str | None = None,
+) -> None:
     estado.log.append(
         RegistroLog(
             id=len(estado.log) + 1,
@@ -129,6 +137,7 @@ def registrar(estado: Estado, quem: Quem, acao: str, motivo: str, resolveu_sozin
             quem=quem,
             acao=acao,
             motivo=motivo,
+            venda_removida=venda_removida,
             resolveu_sozinho=resolveu_sozinho and quem != "atendente",
         )
     )
@@ -155,11 +164,19 @@ def liberar_acesso(estado: Estado, venda: Venda, quem: Quem, resolveu_sozinho: b
 
 
 def remover_acesso(
-    estado: Estado, email: str, quem: Quem, motivo: str, resolveu_sozinho: bool = True
+    estado: Estado,
+    email: str,
+    quem: Quem,
+    motivo: str,
+    resolveu_sozinho: bool = True,
+    *,
+    venda_id: str | None = None,
 ) -> None:
     membro = achar_membro(estado, email)
     if membro is None or not membro.grupos:
         raise ErroDeNegocio(f"{email} já não está em nenhum grupo.")
     grupos = ", ".join(membro.grupos)
     membro.grupos = []
-    registrar(estado, quem, f"Removeu {email} do grupo {grupos}", motivo, resolveu_sozinho)
+    registrar(
+        estado, quem, f"Removeu {email} do grupo {grupos}", motivo, resolveu_sozinho, venda_removida=venda_id
+    )

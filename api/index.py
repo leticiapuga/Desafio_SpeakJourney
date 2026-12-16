@@ -18,10 +18,11 @@ from fastapi.responses import JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from app import acoes, agente, operacao, webhooks  # noqa: E402
-from app.base import ErroDeNegocio  # noqa: E402
+from app.base import ErroDeNegocio, achar_oferta, sem_acento  # noqa: E402
 from app.conciliacao import calcular_metricas, conciliar  # noqa: E402
 from app.modelos import (  # noqa: E402
     EntradaAcao,
+    EntradaCampanha,
     EntradaChat,
     EntradaConciliar,
     EntradaWebhook,
@@ -77,13 +78,26 @@ def webhook(plataforma: str, entrada: EntradaWebhook) -> dict[str, Any]:
 
 
 @app.post("/api/catalogo")
-def catalogo(entrada: EntradaConciliar) -> dict[str, Any]:
-    mensagem = operacao.importar_campanha(entrada.estado, operacao.CAMPANHA)
+def catalogo(entrada: EntradaCampanha) -> dict[str, Any]:
+    nome = operacao.CAMPANHA["nome"] if entrada.nome is None else entrada.nome.strip()
+    if not nome:
+        raise ErroDeNegocio("Informe o nome da campanha.")
+    if achar_oferta(entrada.estado, nome):
+        raise ErroDeNegocio("Esta oferta já existe. Escolha outro nome para o lançamento.")
+    # Um preço simulado não deve definir o acesso de quem já comprou uma oferta pendente.
+    if any(sem_acento(v.oferta.strip()) == sem_acento(nome) for v in entrada.estado.vendas):
+        raise ErroDeNegocio("Já há vendas nessa oferta. Confira os acessos na fila de casos.")
+    mensagem = operacao.importar_campanha(entrada.estado, {**operacao.CAMPANHA, "nome": nome})
     return _saida(entrada.estado, mensagem)
 
 
 @app.post("/api/conciliar")
 def rota_conciliar(entrada: EntradaConciliar) -> dict[str, Any]:
+    # Completa simulações antigas com as datas conhecidas sem sobrescrever eventos posteriores.
+    datas = {v.id_venda: v.data_reembolso for v in SEED.vendas if v.data_reembolso}
+    for venda in entrada.estado.vendas:
+        if venda.status == "reembolsada" and not venda.data_reembolso:
+            venda.data_reembolso = datas.get(venda.id_venda)
     return _saida(entrada.estado)
 
 

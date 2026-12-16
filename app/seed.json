@@ -9,7 +9,7 @@
     {"id_venda": "V007", "data": "2026-11-24", "nome": "Gabi Costa", "email_compra": "gabi.costa@exemplo.com", "plataforma": "A", "oferta": "Programa Anual 12x", "status": "aprovada"},
     {"id_venda": "V008", "data": "2026-11-24", "nome": "Helena Prado", "email_compra": "helena.prado@exemplo.com", "plataforma": "C", "oferta": "Oferta Janeiro", "status": "aprovada"},
     {"id_venda": "V009", "data": "2026-11-25", "nome": "Igor Santos", "email_compra": "igor.santos@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "aprovada"},
-    {"id_venda": "V010", "data": "2026-11-25", "nome": "Júlia Ramos", "email_compra": "julia.ramos@exemplo.com", "plataforma": "B", "oferta": "Programa Anual", "status": "reembolsada"},
+    {"id_venda": "V010", "data": "2026-11-25", "nome": "Júlia Ramos", "email_compra": "julia.ramos@exemplo.com", "data_reembolso": "2026-11-28", "plataforma": "B", "oferta": "Programa Anual", "status": "reembolsada"},
     {"id_venda": "V011", "data": "2026-11-26", "nome": "Karen Dias", "email_compra": "karen.dias@exemplo.com", "plataforma": "A", "oferta": "Programa Anual 12x", "status": "aprovada"},
     {"id_venda": "V012", "data": "2025-11-10", "nome": "Leo Martins", "email_compra": "leo.martins@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "aprovada"}
   ],

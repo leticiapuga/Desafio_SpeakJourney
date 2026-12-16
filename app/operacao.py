@@ -40,6 +40,9 @@ def importar_campanha(estado: Estado, campanha: dict) -> str:
 
 def relatorio(estado: Estado) -> list[dict]:
     linhas = []
+    removidas = {registro.venda_removida for registro in estado.log if registro.venda_removida}
+    # Os registros salvos antes da inclusão do ID guardavam a venda no motivo.
+    antigos = {r.motivo for r in estado.log if not r.venda_removida and r.acao.startswith("Removeu ")}
     for venda in estado.vendas:
         if venda.status == "reembolsada":
             motivo, data = "Reembolso", venda.data_reembolso
@@ -52,6 +55,9 @@ def relatorio(estado: Estado) -> list[dict]:
         linhas.append(
             {
                 "id": venda.id_venda,
+                "removido": venda.id_venda in removidas
+                or f"venda {venda.id_venda} reembolsada" in antigos
+                or f"contrato da venda {venda.id_venda} vencido" in antigos,
                 "nome": venda.nome,
                 "motivo": motivo,
                 "data": data,

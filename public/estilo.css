@@ -514,7 +514,9 @@ body.na-entrada {
 }
 #portal small {
   padding: 20px 0 28px;
-  color: #bdcff0;
+  color: #e0ecff;
+  font-size: 14px;
+  line-height: 1.55;
 }
 #perfis a:not(:last-child) {
   display: grid;
@@ -581,7 +583,12 @@ body.na-entrada {
   #perfis:not([hidden]) + #ilustracao {
     display: none;
   }
-  #portal small {
-    font-size: 12px;
-  }
+}
+
+#tela-equipe article:focus {
+  outline: 3px solid #3757d6;
+  outline-offset: 3px;
+}
+#tela-equipe article {
+  scroll-margin-top: calc(var(--barra) + 16px);
 }
