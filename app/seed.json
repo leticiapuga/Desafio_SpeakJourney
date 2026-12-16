@@ -1,0 +1,44 @@
+{
+  "vendas": [
+    {"id_venda": "V001", "data": "2026-11-20", "nome": "Ana Souza", "email_compra": "ana.souza@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "aprovada"},
+    {"id_venda": "V002", "data": "2026-11-20", "nome": "Bruno Lima", "email_compra": "bruno.lima@exemplo.com", "plataforma": "B", "oferta": "Programa Anual 12x", "status": "aprovada"},
+    {"id_venda": "V003", "data": "2026-11-21", "nome": "Carla Mendes", "email_compra": "carla.mendes@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "reembolsada"},
+    {"id_venda": "V004", "data": "2026-11-22", "nome": "Diego Alves", "email_compra": "diego.alves@exemplo.com", "plataforma": "C", "oferta": "Programa Anual", "status": "aprovada"},
+    {"id_venda": "V005", "data": "2026-11-23", "nome": "Elisa Rocha", "email_compra": "elisa.rocha@exemplo.com", "plataforma": "A", "oferta": "Oferta Janeiro", "status": "aprovada"},
+    {"id_venda": "V006", "data": "2026-11-23", "nome": "Fábio Nunes", "email_compra": "fabio.nunes@exemplo.com", "plataforma": "B", "oferta": "Oferta Janeiro", "status": "aprovada"},
+    {"id_venda": "V007", "data": "2026-11-24", "nome": "Gabi Costa", "email_compra": "gabi.costa@exemplo.com", "plataforma": "A", "oferta": "Programa Anual 12x", "status": "aprovada"},
+    {"id_venda": "V008", "data": "2026-11-24", "nome": "Helena Prado", "email_compra": "helena.prado@exemplo.com", "plataforma": "C", "oferta": "Oferta Janeiro", "status": "aprovada"},
+    {"id_venda": "V009", "data": "2026-11-25", "nome": "Igor Santos", "email_compra": "igor.santos@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "aprovada"},
+    {"id_venda": "V010", "data": "2026-11-25", "nome": "Júlia Ramos", "email_compra": "julia.ramos@exemplo.com", "plataforma": "B", "oferta": "Programa Anual", "status": "reembolsada"},
+    {"id_venda": "V011", "data": "2026-11-26", "nome": "Karen Dias", "email_compra": "karen.dias@exemplo.com", "plataforma": "A", "oferta": "Programa Anual 12x", "status": "aprovada"},
+    {"id_venda": "V012", "data": "2025-11-10", "nome": "Leo Martins", "email_compra": "leo.martins@exemplo.com", "plataforma": "A", "oferta": "Programa Anual", "status": "aprovada"}
+  ],
+  "ofertas": [
+    {"oferta": "Programa Anual", "preco": "R$ 1.497 à vista", "grupo": "Alunos", "duracao_meses": 12},
+    {"oferta": "Programa Anual 12x", "preco": "12x de R$ 124,75", "grupo": "Alunos", "duracao_meses": 12}
+  ],
+  "membros": [
+    {"email": "ana.souza@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-12-01"},
+    {"email": "bruno.lima@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-11-21"},
+    {"email": "carla.mendes@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-11-22"},
+    {"email": "diego.alves@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": null},
+    {"email": "gabi.costa.trabalho@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-11-30"},
+    {"email": "igor.santos@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-11-29"},
+    {"email": "julia.ramos@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-11-26"},
+    {"email": "karen.dias@exemplo.com", "grupos": ["Alunos"], "nivel": "Intermediário", "ultimo_acesso": "2026-12-02"},
+    {"email": "leo.martins@exemplo.com", "grupos": ["Alunos"], "nivel": "Avançado", "ultimo_acesso": "2026-11-28"},
+    {"email": "marcos.vieira@exemplo.com", "grupos": ["Alunos"], "nivel": "Básico", "ultimo_acesso": "2026-10-15"}
+  ],
+  "fila_nivel": [
+    {"email": "bruno.lima@exemplo.com", "pediu_em": "2026-11-10", "autoavaliacao": "Entendo séries sem legenda, travo para falar", "status": "aguardando"},
+    {"email": "igor.santos@exemplo.com", "pediu_em": "2026-11-12", "autoavaliacao": "Uso inglês no trabalho por e-mail", "status": "aguardando"},
+    {"email": "ana.souza@exemplo.com", "pediu_em": "2026-11-18", "autoavaliacao": "Sei o básico, tenho vergonha de falar", "status": "aguardando"},
+    {"email": "diego.alves@exemplo.com", "pediu_em": null, "autoavaliacao": "", "status": "nunca pediu"},
+    {"email": "karen.dias@exemplo.com", "pediu_em": "2026-10-01", "autoavaliacao": "Morei 6 meses fora", "status": "avaliada: Intermediário"}
+  ],
+  "aulas": [
+    {"titulo": "Conversação para iniciantes", "nivel": "Básico", "quando": "terça, 15/12, às 19h", "link": "aulas.exemplo.com/conversacao-basico"},
+    {"titulo": "Inglês para reuniões", "nivel": "Intermediário", "quando": "quarta, 16/12, às 20h", "link": "aulas.exemplo.com/reunioes"},
+    {"titulo": "Debate: notícias da semana", "nivel": "Avançado", "quando": "quinta, 17/12, às 20h", "link": "aulas.exemplo.com/debate"}
+  ]
+}

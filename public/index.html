@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Central do Aluno · SpeakJourney (protótipo)</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23001860'/><path d='M4 26L16 8l12 18z' fill='%23ffc403'/></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"DM Sans"', "system-ui", "sans-serif"] },
+            colors: {
+              noite: "#001860",
+              ceu: "#00599c",
+              sol: "#ffc403",
+              nuvem: "#eef4fb",
+              linha: "#d3dfee",
+              texto: "#051135",
+              suave: "#4a5878",
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="/estilo.css" />
+  </head>
+  <body class="na-entrada bg-nuvem text-texto min-h-screen flex flex-col text-base">
+    <div id="portal">
+      <div class="marca">
+        <img src="/logo.svg" width="196" height="29" alt="SpeakJourney" /><span>Simulação</span>
+      </div>
+      <div class="entrada-conteudo">
+        <section id="boas-vindas">
+          <h1 tabindex="-1"><span>Comprou o curso?</span><br />Vamos ajudar você a entrar.</h1>
+          <p>Acompanhe seu acesso, peça ajuda ou confira os atendimentos da equipe.</p>
+          <a class="botao sol" href="#perfis">Entrar <span aria-hidden="true">→</span></a>
+        </section>
+        <section id="perfis" hidden>
+          <h1 tabindex="-1">Entrar como</h1>
+          <p>Escolha um perfil para explorar a central.</p>
+          <a href="#aluno"><strong>Aluno</strong><span>Falar com o suporte</span></a>
+          <a href="#equipe"><strong>Suporte / Equipe</strong><span>Acompanhar a fila de casos</span></a>
+          <a href="#entrada">← Voltar</a>
+        </section>
+        <div id="ilustracao" aria-hidden="true"></div>
+      </div>
+      <small>Protótipo independente · Dados fictícios · Sem necessidade de senha</small>
+    </div>
+    <header class="topo">
+      <button id="abrir-menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">☰</button>
+      <a href="#inicio"><img src="/logo.svg" alt="SpeakJourney" width="168" height="25" /></a>
+      <span id="local"></span><small>Simulação</small>
+    </header>
+    <button id="sombra" aria-label="Fechar menu" hidden></button>
+    <nav id="menu" aria-label="Principal">
+      <a href="#inicio"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z" /></svg
+        >Início</a
+      >
+      <span>Aluno</span
+      ><a href="#aluno"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4ZM8 9h8M8 12h5" /></svg
+        >Atendimento</a
+      >
+      <a href="#compra"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v16h-6M3 12h12m-5-5 5 5-5 5" /></svg
+        >Primeiro acesso</a
+      >
+      <a href="#nivel"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20v-5h3v5zM11 20V9h3v11zM18 20V4h3v16z" /></svg
+        >Teste de nível</a
+      >
+      <span>Equipe</span
+      ><a href="#equipe"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 13l3-9h12l3 9v7H3ZM3 13h5l2 3h4l2-3h5" /></svg
+        >Fila de casos<b id="contador"></b
+      ></a>
+      <a href="#alunos"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0Zm-2 5 7 6" /></svg
+        >Consultar aluno</a
+      >
+      <a href="#ofertas"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l10 10-9 9L3 12ZM7 7h1v1H7Z" /></svg
+        >Ofertas e campanhas</a
+      >
+      <a href="#avaliacoes"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M7 15h3m4 0h3" /></svg
+        >Avaliações orais</a
+      >
+      <a href="#relatorio"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM9 16h6m-6-4h6m-6-4h2" /></svg
+        >Relatórios</a
+      >
+      <a href="#historico"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2" /></svg
+        >Histórico</a
+      >
+      <span>Demonstração</span
+      ><a href="#tecnica"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16" /></svg
+        >Parte técnica</a
+      >
+      <button id="trocar-perfil">⇄　Trocar perfil</button>
+      <button data-fazer="reiniciar">↺　Recomeçar do zero</button>
+      <button id="sair">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" /></svg>Sair
+      </button>
+    </nav>
+    <main class="flex-1">
+      <section id="tela-inicio" hidden>
+        <div class="boas">
+          <div>
+            <h1>Comprou o curso?<br />Vamos ajudar você a entrar.</h1>
+            <p>Do pagamento à primeira aula, acompanhe a jornada de quem precisa de ajuda.</p>
+          </div>
+          <svg class="cena" viewBox="0 0 620 460" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
+            <g fill="#ffe680">
+              <circle cx="90" cy="70" r="2.5" />
+              <circle cx="190" cy="40" r="2" />
+              <circle cx="300" cy="90" r="2.5" />
+              <circle cx="560" cy="60" r="2.5" />
+              <circle cx="440" cy="36" r="2" />
+              <circle cx="595" cy="170" r="2" />
+            </g>
+            <path d="M520 50a38 38 0 1 0 34 56 32 32 0 1 1-34-56z" fill="#ffe680" />
+            <path d="M40 460 200 250l70 70 60-60 290 200z" fill="#0b3f8f" />
+            <path d="M190 460 390 140l230 290v30z" fill="#0a78c2" />
+            <path d="M390 140l-74 119 38-18 24 34 30-40 34 30 34-36z" fill="#fff" />
+            <path d="M390 142V82" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+            <path d="M392 82l52 16-52 18z" fill="#ffc403" />
+            <path d="M0 460c120-70 240-60 340-28s190 10 280-32v60z" fill="#ffc403" />
+            <g>
+              <rect x="120" y="120" width="150" height="62" rx="16" fill="#ffc403" />
+              <path d="M150 180v24l26-24z" fill="#ffc403" />
+              <path d="M142 142h84M142 160h52" stroke="#001860" stroke-width="8" stroke-linecap="round" />
+            </g>
+            <g>
+              <rect x="478" y="200" width="124" height="54" rx="16" fill="#fff" />
+              <path d="M576 252v22l-24-22z" fill="#fff" />
+              <path
+                d="M500 227l12 12 22-24"
+                stroke="#00599c"
+                stroke-width="8"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M550 227h30" stroke="#00599c" stroke-width="8" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+        <div class="atalhos">
+          <a href="#aluno"
+            ><small>Aluno</small><strong>Falar com o suporte <i>→</i></strong>
+            <p>Conte o que aconteceu e acompanhe a resposta no chat.</p></a
+          >
+          <a href="#equipe"
+            ><small>Equipe</small><strong>Abrir fila de casos <i>→</i></strong>
+            <p>Confira os pedidos de ajuda e resolva acessos pendentes.</p></a
+          >
+        </div>
+      </section>
+      <!-- Aluno -->
+      <section id="tela-aluno" class="w-full max-w-5xl mx-auto px-4 py-6" hidden>
+        <h1 class="text-2xl md:text-3xl font-bold text-noite">Fale com o assistente</h1>
+        <p class="text-suave mt-1 mb-5">
+          Escreva como você falaria com a escola. Use apenas dados fictícios.
+        </p>
+        <div class="grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 items-start">
+          <div class="cartao overflow-hidden flex flex-col">
+            <div class="bg-ceu text-white px-4 py-3 flex items-center justify-between gap-3">
+              <p class="font-bold">Suporte SpeakJourney</p>
+              <button data-fazer="nova-conversa" class="underline underline-offset-4 py-1">Recomeçar</button>
+            </div>
+            <div
+              id="mensagens"
+              class="h-[340px] overflow-y-auto p-4 space-y-3 bg-[#f7fafe]"
+              role="log"
+              aria-live="polite"
+              tabindex="0"
+              aria-label="Conversa"
+            ></div>
+
+            <form id="form-chat" class="border-t border-linha p-3 flex gap-2">
+              <label for="entrada-chat" class="sr-only">Sua mensagem</label>
+              <input
+                id="entrada-chat"
+                maxlength="1000"
+                autocomplete="off"
+                placeholder="Digite uma mensagem…"
+                class="campo flex-1 min-w-0 !rounded-full"
+              />
+              <button class="botao azul">Enviar</button>
+            </form>
+          </div>
+          <aside class="space-y-4 min-w-0">
+            <div id="respostas"></div>
+            <details class="cartao p-4" open>
+              <summary>Dados para testar a conversa</summary>
+              <p class="my-2 text-sm text-suave">
+                Elisa pagou e não consegue entrar. Use o e-mail da compra quando o assistente pedir.
+              </p>
+              <div id="exemplos" class="text-sm break-all"></div>
+            </details>
+            <details class="cartao p-4">
+              <summary>Como o assistente chegou à resposta?</summary>
+              <div id="bastidores"></div>
+            </details>
+          </aside>
+        </div>
+      </section>
+      <section id="tela-compra" hidden>
+        <h1>Primeiro acesso</h1>
+        <div class="cartao p-6" id="compra">
+          <p class="my-3">Programa Anual · Nina Castro · nina.castro@exemplo.com</p>
+          <p class="mb-3">
+            Use o mesmo e-mail para entrar na comunidade. Já tem uma conta com outro endereço? Fale com o
+            suporte antes de criar outra.
+          </p>
+          <button id="comprar" data-simular="0" class="botao azul">Simular pagamento aprovado</button>
+          <form id="entrar" hidden>
+            <label
+              >Com qual e-mail você quer entrar?<input
+                type="email"
+                required
+                autocomplete="off"
+                id="email-comunidade"
+                class="campo w-full my-2"
+            /></label>
+            <button class="botao azul">Conferir acesso</button>
+            <p id="acesso" class="mt-3" role="status"></p>
+          </form>
+        </div>
+        <a href="#nivel" class="atalho">Conhecer o teste de nível →</a>
+      </section>
+      <section id="tela-nivel" hidden>
+        <h1>Teste de nível</h1>
+        <div class="cartao p-6" id="nivelamento">
+          <p class="my-3">
+            Estas três perguntas são uma amostra. Seu resultado não muda sua turma. Você pode começar pelo
+            Básico ou conversar com um professor.
+          </p>
+          <form id="teste-nivel" class="space-y-4">
+            <label class="block"
+              >She ___ English every day.<select required name="a" class="campo w-full">
+                <option value="">Complete a frase</option>
+                <option>study</option>
+                <option>studies</option>
+                <option>studying</option>
+              </select></label
+            >
+            <label class="block"
+              >We’ve lived here ___ 2020.<select required name="b" class="campo w-full">
+                <option value="">Complete a frase</option>
+                <option>since</option>
+                <option>for</option>
+                <option>during</option>
+              </select></label
+            >
+            <label class="block"
+              >If I had known, I ___ earlier.<select required name="c" class="campo w-full">
+                <option value="">Complete a frase</option>
+                <option>will call</option>
+                <option>called</option>
+                <option>would have called</option>
+              </select></label
+            >
+            <button class="botao azul">Ver orientação</button>
+          </form>
+          <div id="orientacao" class="mt-3" role="status"></div>
+        </div>
+        <a href="#aluno" class="atalho">Solicitar avaliação pelo chat →</a>
+      </section>
+
+      <!-- Equipe -->
+      <section id="tela-equipe" class="w-full max-w-3xl mx-auto px-4 py-6" hidden></section>
+
+      <section id="tela-alunos" hidden>
+        <h1>Consultar aluno</h1>
+        <div class="cartao p-6">
+          <label class="block mt-2"
+            >Nome, e-mail ou código da venda<input id="buscar-aluno" class="campo w-full" type="search"
+          /></label>
+          <div id="ficha" class="break-words" aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="tela-ofertas" hidden></section>
+      <section id="tela-avaliacoes" hidden></section>
+      <section id="tela-relatorio" hidden></section>
+      <section id="tela-historico" hidden></section>
+      <!-- Parte técnica -->
+      <section id="tela-tecnica" class="w-full max-w-5xl mx-auto px-4 py-6" hidden>
+        <h1 class="text-2xl md:text-3xl font-bold text-noite">Por dentro do sistema</h1>
+        <p class="text-suave mt-1 mb-6 max-w-2xl">
+          Para quem quer conferir a parte técnica: como os avisos de pagamento são convertidos, o registro de
+          tudo e os dados usados.
+        </p>
+        <h2 class="text-xl font-bold text-noite mb-1">Avisos das plataformas de pagamento</h2>
+        <p class="text-suave mb-4 max-w-2xl">
+          Cada plataforma avisa as vendas num formato. Escolha um exemplo e envie. Dá para editar o texto
+          antes.
+        </p>
+        <div id="botoes-webhook" class="grid sm:grid-cols-2 gap-3 mb-4"></div>
+        <div class="grid lg:grid-cols-2 gap-4 mb-10">
+          <div class="cartao p-4">
+            <label for="json-bruto" class="font-bold block mb-2"
+              >Como chega da plataforma <span id="rotulo-plataforma"></span
+            ></label>
+            <textarea
+              id="json-bruto"
+              spellcheck="false"
+              class="campo w-full h-72 font-mono text-sm"
+            ></textarea>
+            <button data-fazer="enviar-webhook" class="botao sol mt-3">Enviar aviso</button>
+          </div>
+          <div class="cartao p-4">
+            <h3 class="font-bold mb-2">Como fica no formato único</h3>
+            <div id="resultado-webhook"></div>
+          </div>
+        </div>
+        <div id="registro-e-dados"></div>
+      </section>
+    </main>
+
+    <footer>Protótipo independente · Dados fictícios de 15/12/2026 · Nenhuma mensagem é enviada</footer>
+
+    <div id="aviso" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="p-6">Ative o JavaScript para usar o protótipo.</p></noscript>
+    <script src="/app.js"></script>
+  </body>
+</html>
