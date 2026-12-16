@@ -4,7 +4,7 @@ Protótipo desenvolvido para o desafio do processo seletivo de Analista de Tech 
 
 ## Como rodar
 
-Com o Python instalado, abra o PowerShell na pasta do projeto e execute:
+O projeto usa Python 3.12. Abra o PowerShell na pasta do projeto e execute:
 
 ```powershell
 python -m venv .venv
