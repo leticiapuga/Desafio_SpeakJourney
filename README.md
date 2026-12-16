@@ -2,6 +2,8 @@
 
 Protótipo desenvolvido para o desafio do processo seletivo de Analista de Tech e IA da SpeakJourney. Com dados fictícios, o sistema cruza compras e cadastros da comunidade para identificar problemas de acesso e ajudar a equipe no atendimento aos alunos.
 
+**[Acessar e testar o protótipo na Vercel](https://desafio-speakjourney.vercel.app/)**
+
 ## Como rodar
 
 O projeto usa Python 3.12. Abra o PowerShell na pasta do projeto e execute:
