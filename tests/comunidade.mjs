@@ -19,6 +19,8 @@ import { receber, exemplos, enviar, metricas } from "../public/suporte.js";
 import {
   entrada,
   agenda,
+  proximaVaga,
+  engajamento,
   fila,
   capacidade,
   campanha,
@@ -190,4 +192,57 @@ test("Lembretes nos dias 7, 14 e 21", () => {
   }
   a.aulas = 1;
   assert.ok(!lembretes(a).some((l) => l.enviado));
+});
+
+test("Primeira vaga respeita fila, ocupação, pico e indisponibilidade", () => {
+  const d = dados();
+  assert.equal(proximaVaga(d).hora, "09:40");
+  const s = agenda(d)[0];
+  d.concluidas = [{ chave: s.chave, id: s.a.id }];
+  s.a.pedido = "";
+  assert.equal(proximaVaga(d).hora, "09:40");
+  d.pico = true;
+  assert.equal(proximaVaga(d).hora, "09:40");
+  d.prof.forEach((p) => p.horas.fill(0));
+  assert.equal(proximaVaga(d), null);
+  d.prof[0].horas[3] = 1;
+  assert.equal(proximaVaga(d).data, dia(8));
+});
+test("Engajamento separa 7 a 30 dias e mais de 30, apenas ativos sem aula", () => {
+  const modelo = dados().alunos[3];
+  const alunos = [6, 7, 14, 21, 30, 31].map((n) => ({ ...modelo, id: n, compra: dia(-n) }));
+  alunos.push({ ...modelo, aulas: 1 }, { ...modelo, reembolso: hoje });
+  const { novos, antigos } = engajamento({ alunos });
+  assert.deepEqual(
+    novos.map((a) => a.id),
+    [30, 21, 14, 7],
+  );
+  assert.deepEqual(
+    antigos.map((a) => a.id),
+    [31],
+  );
+  assert.equal(lembretes(novos[2]).find((x) => !x.enviado).n, 21);
+});
+test("Repasse da Lia vem em balão próprio, sem saudação ou resposta vazia", () => {
+  for (const texto of ["quero um boleto", "quero reembolso", "atendente"]) {
+    const d = dados(),
+      a = d.alunos[0];
+    receber(d, a, texto);
+    assert.equal(a.mensagens.length, texto === "atendente" ? 2 : 3);
+    const fim = a.mensagens.at(-1);
+    assert.equal(fim.por, "Lia");
+    assert.match(fim.texto[0], /^Vou passar/);
+    assert.doesNotMatch(fim.texto[1], /Of course/);
+  }
+});
+test("Repasse das conversas salvas é separado apenas uma vez", () => {
+  const d = dados();
+  exemplos(d);
+  const a = d.alunos[8],
+    fim = a.mensagens.pop();
+  a.mensagens.at(-1).texto = ["Resposta. Claro! " + fim.texto[0], "Answer. Of course! " + fim.texto[1]];
+  exemplos(d);
+  exemplos(d);
+  assert.equal(a.mensagens.length, 3);
+  assert.deepEqual(a.mensagens[1].texto, ["Resposta.", "Answer."]);
 });

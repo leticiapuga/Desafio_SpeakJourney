@@ -11,6 +11,17 @@ export const t = (pt, en) => ({ "pt-BR": pt, en })[lang],
   tr = (p) => (Array.isArray(p) ? t(...p) : p);
 export const base = await fetch("/api/comunidade").then((r) => r.json());
 export const db = JSON.parse(localStorage.getItem(chave) || "null") || seed(base);
+// Na versão anterior o histórico salvava “Equipe”, mas a agenda guardava o professor no horário.
+const resultadosAnteriores = db.log.filter((r) => r.msg?.[0]?.startsWith("Resultado · ")).reverse();
+for (const [index, registro] of resultadosAnteriores.entries()) {
+  const horario = db.concluidas?.[index];
+  if (registro.autor || !horario || horario.id !== registro.id) continue;
+  const professor = db.prof[horario.chave.split("/")[1]];
+  if (professor) {
+    registro.autor = professor.nome;
+    registro.por = 3;
+  }
+}
 export const perfis = [
   ["Visitante", "Visitor"],
   ["Aluno", "Student"],
@@ -33,20 +44,20 @@ export const labels = {
   risk: ["Em risco", "At risk"],
 };
 export const nomeStatus = (s) => tr(labels[s]);
-export const ctx = { role: 0, id: db.alunos[0].id, page: "home", prof: 0 };
+export const ctx = { role: 0, id: db.alunos[0].id, page: "home" };
 const last = JSON.parse(sessionStorage.sjSession || "{}");
 if ([0, 1, 2].includes(last.role) && db.alunos.some((a) => a.id === last.id))
   Object.assign(ctx, { id: last.id, role: last.role });
 export const aluno = (id = ctx.id) => db.alunos.find((a) => a.id === id);
 export const salvar = () => localStorage.setItem(chave, JSON.stringify(db));
-export function log(id, msg, por = ctx.role) {
+export function log(id, msg, por = ctx.role, autor = "") {
   db.log.unshift({
     id,
     msg,
     por,
     quando: hoje,
     hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-    autor: por === 3 ? db.prof[ctx.prof].nome : por === 1 ? aluno(id)?.nome : "",
+    autor: autor || (por === 1 ? aluno(id)?.nome : ""),
   });
   salvar();
 }
@@ -113,8 +124,9 @@ export function go(page) {
   document.body.classList.remove("open");
   dialog.close();
   salvar();
-  if (location.hash === "#" + page) refresh();
-  else location.hash = page;
+  if (location.hash !== "#" + page) history.pushState(null, "", "#" + page);
+  // A transição já atualiza a tela, sem esperar por um evento do navegador.
+  document.dispatchEvent(new Event("navigatePage"));
 }
 export function historico(list = db.log) {
   return table(

@@ -59,8 +59,8 @@ export function assunto(text) {
   return 7;
 }
 const repasse = [
-  "Claro! Vou passar sua conversa para a nossa equipe, com tudo o que você me contou. Você não vai precisar repetir nada.",
-  "Of course! I’ll share our conversation with the team so you won’t have to repeat anything.",
+  "Vou passar sua conversa para a nossa equipe, com tudo o que você me contou. Você não vai precisar repetir nada.",
+  "I’ll share our conversation with the team so you won’t have to repeat anything.",
 ];
 export function sugerir(a, i) {
   const nome = a.nome.split(" ")[0];
@@ -112,11 +112,12 @@ export function receber(d, a, texto, minutos = 0) {
       extra[1] = " Slot: " + dt.toLocaleDateString("en", { timeZone: "UTC" }) + " · " + s.hora;
     }
   }
-  const respostaIA = [0, 1].map((j) =>
-    [(temas[i] ? resposta(d, i)[j] : "") + extra[j], motivos[i] ? repasse[j] : ""].filter(Boolean).join(" "),
-  );
-  a.mensagens.push({ por: "Lia", texto: respostaIA, link: i === 1 ? "live" : i === 2 ? "level" : "" });
+  if (temas[i]) {
+    const texto = resposta(d, i).map((parte, j) => parte + extra[j]);
+    a.mensagens.push({ por: "Lia", texto, link: i === 1 ? "live" : i === 2 ? "level" : "" });
+  }
   if (!motivos[i]) return;
+  a.mensagens.push({ por: "Lia", texto: repasse });
   const c = { id: a.id, i, inicio: Date.now() - minutos * 60000, texto, sugestao: sugerir(a, i) };
   d.tickets.push(c);
   return c;
@@ -139,7 +140,18 @@ export function metricas(d) {
   ];
 }
 export function exemplos(d) {
-  if (d.iniciado) return;
+  if (d.iniciado) {
+    // Separa os repasses da versão anterior sem apagar conversas já salvas.
+    const antigo = ["Claro! " + repasse[0], "Of course! " + repasse[1]];
+    for (const a of d.alunos) {
+      a.mensagens = a.mensagens.flatMap((m) => {
+        if (m.por !== "Lia" || !Array.isArray(m.texto) || !m.texto[0].endsWith(antigo[0])) return [m];
+        const texto = m.texto.map((s, i) => s.slice(0, -antigo[i].length).trim());
+        return [...(texto[0] ? [{ ...m, texto }] : []), { por: "Lia", texto: repasse }];
+      });
+    }
+    return;
+  }
   const lista = [
     ["V001", "Não consigo entrar", "I can’t sign in"],
     ["V002", "Qual o link da aula de hoje?", "What’s the link to today’s class?"],

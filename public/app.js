@@ -204,10 +204,10 @@ document.addEventListener("click", (e) => {
   const button = e.target.closest("[data-act]");
   if (!e.target.closest("aside,header")) document.body.classList.remove("open");
   if (button) actions[button.dataset.act]?.(button.dataset.id, button);
-  if (e.target.closest("a")) {
-    dialog.close();
-    document.body.classList.remove("open");
-    if (e.target.closest("a").hash === location.hash) route();
+  const link = e.target.closest('a[href^="#"]');
+  if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) {
+    e.preventDefault();
+    go(link.hash.slice(1));
   }
 });
 document.addEventListener("submit", async (e) => {
@@ -225,6 +225,7 @@ for (const event of ["input", "change"])
     if (el.matches("select,[type=checkbox],[type=radio]") !== (event === "change")) return;
     changes[el.name]?.(el.value, el);
   });
+document.addEventListener("navigatePage", route);
 addEventListener("hashchange", route);
 document.addEventListener("refresh", render);
 route();

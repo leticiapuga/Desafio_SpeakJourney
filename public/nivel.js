@@ -35,6 +35,8 @@ import {
   fila,
   capacidade,
   agenda,
+  engajamento,
+  proximaVaga,
   campanha,
   horario,
   podeEntrar,
@@ -176,14 +178,18 @@ actions.invite = () => {
 pages.schedule = () => {
   const lista = fila(db),
     slots = agenda(db);
-  const wait = lista.length ? Math.round(lista.reduce((n, a) => n + dias(a.pedido), 0) / lista.length) : 0;
+  const vaga = proximaVaga(db);
   const avisos = db.alunos.filter((a) => a.resultado && acesso(a));
   const registros = lista.map((a) => ({ a, s: slots.find((s) => s.a === a) }));
   return (
     `<div class="row">${btn("config", ajustar)}${btn("campaign", convite, "", "ghost")}</div>` +
     stats([
       [t("Avaliações por semana", "Assessments per week"), capacidade(db)],
-      [t("Espera média na fila", "Average queue wait"), wait + t(" dias", " days")],
+      [t("Antes:", "Before:"), t("3 semanas de espera", "3 weeks of waiting")],
+      [
+        t("Próxima avaliação livre:", "Next available assessment:"),
+        vaga ? data(vaga.data) + " · " + vaga.hora : t("Sem horários", "No openings"),
+      ],
       [t("Na fila", "Waiting"), lista.length],
     ]) +
     avisos
@@ -225,7 +231,12 @@ actions.result = (id) => {
     a.pedido = "";
     a.avaliado = true;
     a.rapido = false;
-    log(id, ["Resultado · " + v.nivel + " · " + v.nota, "Result · " + v.nivel + " · " + v.nota]);
+    log(
+      id,
+      ["Resultado · " + v.nivel + " · " + v.nota, "Result · " + v.nivel + " · " + v.nota],
+      3,
+      db.prof[s.prof].nome,
+    );
     done(t("Resultado registrado. Confirme o grupo acima.", "Result saved. Confirm the group above."));
   };
 };
@@ -295,8 +306,6 @@ actions.join = (key) => {
         ),
   );
 };
-const semAula = () =>
-  db.alunos.filter((a) => ativos(a) && !a.aulas).sort((a, b) => a.compra.localeCompare(b.compra));
 const incentivo = (a, i) =>
   t("Oi, ", "Hi, ") +
   a.nome.split(" ")[0] +
@@ -320,25 +329,54 @@ const incentivo = (a, i) =>
   " · " +
   horario[a.nivel] +
   ".";
-pages.engage = () =>
-  card(
-    `<h2>${t("Sem aula ao vivo nos últimos 30 dias", "No live classes in 30 days")}</h2><p>${t("Mensagens automáticas por e-mail e na plataforma nos dias 7, 14 e 21.", "Automatic email and platform messages on days 7, 14 and 21.")}</p>` +
-      semAula()
-        .map(
-          (a) =>
-            `<details class="session"><summary>${esc(a.nome)} · ${dias(a.compra)} ${t("dias desde a compra", "days since purchase")} · ${a.progresso}% · ${t("Último acesso", "Last visit")}: ${a.ultimo ? data(a.ultimo) : t("Nunca", "Never")}</summary>${lembretes(
-              a,
-            )
-              .map(
-                ({ n, enviado }, i) =>
-                  `<p>${badge(t("Dia ", "Day ") + n + " · " + (enviado ? t("Enviada", "Sent") : t("Agendada", "Scheduled")), enviado ? "activeTag" : "")} ${esc(incentivo(a, i))}</p>`,
-              )
-              .join(
-                "",
-              )}${a.lembrado ? badge(t("Lembrete enviado hoje", "Reminder sent today")) : btn("remind", t("Enviar lembrete agora", "Send reminder now"), a.id)}</details>`,
-        )
-        .join(""),
+
+function acompanhamento(a, novo) {
+  const etapas = lembretes(a);
+  const proxima = etapas.find((x) => !x.enviado);
+  const dia = (n) => t("Dia ", "Day ") + n;
+  const etapasVisiveis = etapas.filter((x) => x.enviado || x === proxima);
+  const andamento = etapasVisiveis
+    .map((x) =>
+      badge(
+        dia(x.n) + (x.enviado ? t(" · Enviada", " · Sent") : t(" · Próxima", " · Next")),
+        x.enviado ? "activeTag" : "soon",
+      ),
+    )
+    .join(" ");
+  const acesso = a.ultimo ? data(a.ultimo) : t("Nunca", "Never");
+  const detalhes = novo
+    ? etapas.map(({ n }, i) => `<p><b>${dia(n)}</b> · ${esc(incentivo(a, i))}</p>`).join("")
+    : `<p>${esc(incentivo(a, 0))}</p>`;
+  return `<details class="session"><summary>${esc(a.nome)} · ${dias(a.compra)} ${t("dias desde a compra", "days since purchase")}
+ <div><small>${t("Progresso", "Progress")} · ${a.progresso}%　${t("Último acesso", "Last visit")} · ${acesso}</small></div>
+ ${novo ? `<div class="line">${andamento} ${proxima ? "" : badge(t("Sequência concluída", "Sequence complete"))}</div>` : ""}
+ ${a.lembrado ? badge(t("Lembrete enviado hoje", "Reminder sent today")) : ""}</summary>
+ ${detalhes}${a.lembrado ? "" : btn("remind", t("Enviar lembrete agora", "Send reminder now"), a.id)}</details>`;
+}
+pages.engage = () => {
+  const { novos, antigos } = engajamento(db);
+  const grupo = (titulo, lista, novo) =>
+    card(
+      `<div class="row"><h2>${titulo}</h2>${badge(lista.length)}</div><p>${novo ? t("Mensagens automáticas por e-mail e na plataforma nos dias 7, 14 e 21.", "Automatic email and platform messages on days 7, 14 and 21.") : t("Alunos antigos sem presença nos últimos 30 dias.", "Existing students with no attendance in the past 30 days.")}</p>` +
+        (lista.map((a) => acompanhamento(a, novo)).join("") ||
+          t("Nenhum aluno nesta lista.", "No students in this list.")),
+    );
+  return (
+    grupo(
+      t(
+        "Novos alunos sem aula ao vivo (primeiros 30 dias)",
+        "New students without live classes (first 30 days)",
+      ),
+      novos,
+      true,
+    ) +
+    grupo(
+      t("Alunos sem aula ao vivo há mais de 30 dias", "Students without live classes for over 30 days"),
+      antigos,
+      false,
+    )
   );
+};
 actions.remind = (id) => {
   const a = aluno(id);
   a.lembrado = true;

@@ -17,10 +17,12 @@ export const fila = (d) =>
 const vagas = (d, p, i) => Math.floor((p.horas[i] * 60) / d.duracao);
 export const capacidade = (d) =>
   d.prof.reduce((n, p) => n + p.horas.reduce((sum, _, i) => sum + vagas(d, p, i), 0), 0);
-export function agenda(d, extra) {
+export function agenda(d, extra, incluirLivre = false) {
   const lista = fila(
     extra ? { alunos: [...d.alunos.filter((a) => a.id !== extra.id), { ...extra, pedido: hoje }] } : d,
   );
+  // O último lugar simula a próxima vaga comum sem deslocar ninguém da fila.
+  if (incluirLivre) lista.push({ rapido: false });
   const slots = [],
     ocupados = new Set((d.concluidas || []).map((x) => x.chave));
   if (!capacidade(d)) return [];
@@ -68,3 +70,17 @@ export const horario = { Base: "18:00", Flow: "19:00", Peak: "20:00" };
 export const podeEntrar = (a, n) => acesso(a) && a.nivel === n;
 export const lembretes = (a) =>
   [7, 14, 21].map((n) => ({ n, enviado: dias(a.compra) >= n && !a.aulas && ativos(a) }));
+
+export function proximaVaga(d) {
+  const slots = agenda(d, null, true);
+  return slots[fila(d).length] ?? null;
+}
+export function engajamento(d) {
+  const lista = d.alunos
+    .filter((a) => ativos(a) && !a.aulas && dias(a.compra) >= 7)
+    .sort((a, b) => a.compra.localeCompare(b.compra));
+  return {
+    novos: lista.filter((a) => dias(a.compra) <= 30),
+    antigos: lista.filter((a) => dias(a.compra) > 30),
+  };
+}

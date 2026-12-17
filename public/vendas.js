@@ -132,7 +132,7 @@ function autorizar(o, novo) {
           t("Senha do administrador", "Administrator password"),
           "",
           'type="password" required',
-        ) + t("Senha de demonstração: admin123", "Demo password: admin123"),
+        ) + `<p>${t("Senha de demonstração: admin123", "Demo password: admin123")}</p>`,
         t("Autorizar", "Authorize"),
       ),
   );
