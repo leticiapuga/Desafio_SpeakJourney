@@ -34,8 +34,9 @@ export const labels = {
 };
 export const nomeStatus = (s) => tr(labels[s]);
 export const ctx = { role: 0, id: db.alunos[0].id, page: "home", prof: 0 };
-const last = JSON.parse(sessionStorage.sjview || "{}");
-if (db.alunos.some((a) => a.id === last.id)) Object.assign(ctx, last);
+const last = JSON.parse(sessionStorage.sjSession || "{}");
+if ([0, 1, 2].includes(last.role) && db.alunos.some((a) => a.id === last.id))
+  Object.assign(ctx, { id: last.id, role: last.role });
 export const aluno = (id = ctx.id) => db.alunos.find((a) => a.id === id);
 export const salvar = () => localStorage.setItem(chave, JSON.stringify(db));
 export function log(id, msg, por = ctx.role) {

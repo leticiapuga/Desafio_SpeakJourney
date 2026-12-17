@@ -800,3 +800,214 @@ td button + button {
     grid-template-columns: 1fr;
   }
 }
+
+.public {
+  --side: 0px;
+  background: #f3f6fb;
+}
+.public header {
+  padding-inline: max(4%, calc((100% - 1040px) / 2));
+}
+.public .entry {
+  background: var(--blue);
+  padding: 8px 21px;
+}
+.public footer {
+  text-align: center;
+  color: var(--muted);
+  border: 0;
+  margin: 0 auto;
+  padding: 18px;
+}
+.checkout {
+  display: grid;
+  grid-template-columns: 0.91fr 1.09fr;
+  align-items: start;
+  gap: 34px;
+  width: min(92%, 1000px);
+  margin: 34px auto 0;
+}
+.checkout .card,
+.signin .card,
+.intro {
+  border: 1px solid #e3e8f0;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 24px #16326109;
+  overflow: hidden;
+  margin: 0;
+}
+.checkout .card,
+.signin .card,
+.summary {
+  padding: 26px 32px;
+}
+.cover {
+  background: linear-gradient(125deg, #001860, #214fb0);
+  color: white;
+  position: relative;
+  padding: 35px 30px;
+  min-height: 226px;
+  isolation: isolate;
+}
+.cover svg {
+  width: 54%;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+}
+.cover span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.45px;
+  color: #ffda50;
+}
+.cover h1 {
+  font-size: 36px;
+  line-height: 1.12;
+  letter-spacing: -1px;
+  margin-top: 14px;
+  max-width: 235px;
+}
+.summary h3 {
+  margin-bottom: 12px;
+}
+.summary p {
+  margin: 7px 0;
+}
+#price {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+#price h2 {
+  color: var(--green);
+  font-size: 18px;
+}
+.checkout form > button,
+.signin form > button {
+  width: 100%;
+  padding: 13px;
+}
+.checkout form p,
+.checkout .card > p {
+  font-size: 13px;
+}
+.checkout label {
+  margin-bottom: 10px;
+}
+.checkout input,
+.checkout select {
+  padding: 8px 11px;
+}
+.checkout form h2 {
+  font-size: 17px;
+  margin: 18px 0 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.pair,
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.signin {
+  margin: 8vh auto 0;
+  width: min(92%, 440px);
+}
+.signin h1 {
+  font-size: 23px;
+}
+.tabs {
+  margin: 20px 0;
+}
+.tabs .current {
+  background: var(--blue);
+}
+.signin details {
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.signin details label {
+  margin-top: 12px;
+}
+@media (max-width: 1080px) {
+  header nav {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .checkout {
+    grid-template-columns: 100%;
+    max-width: 520px;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .cover {
+    padding: 20px;
+    min-height: 135px;
+  }
+  .cover h1 {
+    font-size: 26px;
+    max-width: 175px;
+    margin: 8px 0;
+  }
+  .cover svg {
+    width: 44%;
+  }
+  .summary {
+    padding: 14px 20px;
+  }
+  .summary > p,
+  .summary > h3 {
+    display: none;
+  }
+  #price {
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+  #price p {
+    display: inline;
+    margin-left: 8px;
+    font-size: 12px;
+  }
+  #price h2 {
+    font-size: 15px;
+  }
+  .checkout .card,
+  .signin .card {
+    padding: 20px;
+  }
+  .pair {
+    gap: 8px;
+  }
+  .pair input {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .public .entry {
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+  header .logout {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  body:not(.public) header .avatar {
+    display: none;
+  }
+  header .search {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

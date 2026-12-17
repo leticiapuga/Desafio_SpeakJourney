@@ -209,28 +209,50 @@ const campoCPF = () => input("cpf", "CPF", cpfLivre(db), 'inputmode="numeric" re
 changes.cpf = (v, e) => (e.value = mascara(v));
 const senha = (v = "", label = t("Senha", "Password")) =>
   input("senha", label, v, 'required type="password" autocomplete="off"');
-pages.buy = () =>
-  `<div class="feed">${card(
-    badge(t("Simulação da página de pagamento", "Checkout simulation")) +
-      `<p>${t("Use apenas dados fictícios e uma senha de teste.", "Use fictional information and a test password only.")}</p>` +
-      form(
-        "pay",
-        input("nome", t("Nome completo", "Full name"), "", 'maxlength="80" required pattern=".*\\S.*"') +
-          input("email", "E-mail", "", 'type="email" required') +
-          campoCPF() +
-          `<p>${t("Você poderá entrar na comunidade com seu <b>CPF</b> ou seu <b>e-mail</b>, sempre com a mesma senha.", "Use your <b>CPF</b> or <b>email</b> to sign in with the same password.")}</p>` +
-          input("telefone", t("Telefone", "Phone"), "", 'type="tel" required') +
-          sel(
-            "oferta",
-            t("Oferta", "Offer"),
-            vitrine(db).map((o) => [o.id, o.nome + " · " + preco(o)]),
-            3,
-          ) +
-          `<div id="paymethod">${pagamento(vitrine(db).find((o) => o.id === 3) || vitrine(db)[0])}</div>` +
-          senha("", t("Criar senha", "Create password")),
-        t("Pagar (simulação)", "Pay (simulation)"),
-      ),
-  )}</div>`;
+
+function resumo(o) {
+  return `<strong>${esc(o.nome)}</strong><p>${o.meses} ${t("meses de acesso", "months of access")}</p><h2>${preco(o)}</h2>`;
+}
+pages.buy = () => {
+  const ofertas = vitrine(db),
+    atual = ofertas.find((o) => o.id === 3) || ofertas[0];
+  const campos =
+    input("nome", t("Nome completo", "Full name"), "", 'maxlength="80" required pattern=".*\\S.*"') +
+    input("email", "E-mail", "", "type=email required") +
+    `<div class="pair">${campoCPF()}${input("telefone", t("Telefone", "Phone"), "", 'type="tel" required')}</div>` +
+    senha("", t("Criar senha", "Create password")) +
+    `<p>${t("Use esta senha com seu CPF ou e-mail para entrar na comunidade.", "Use this password with your CPF or email to sign in to the community.")}</p><h2>${t("Pagamento", "Payment")}</h2>` +
+    sel(
+      "oferta",
+      t("Oferta", "Offer"),
+      ofertas.map((o) => [o.id, o.nome]),
+      atual.id,
+    ) +
+    `<div id="paymethod">${pagamento(atual)}</div>`;
+  return `<div class="checkout">
+ <section class="intro">
+ <div class="cover"><span>${t("CURSO DE INGLÊS ONLINE", "ONLINE ENGLISH COURSE")}</span>
+ <h1>${t("Inglês para o seu dia a dia", "English for everyday life")}</h1>
+ <svg viewBox="0 0 280 220" aria-hidden="true"><circle cx="222" cy="76" r="45" fill="#ffca1b"/><path fill="#62d6c0" d="M0 220 117 55 250 220"/><path fill="#d7fff7" d="m78 110 39-55 45 56-38-17-14 18-10-17"/><path fill="#4269e3" d="M60 220 206 116 300 200V220"/><path d="M0 167Q94 145 280 207V220H0" fill="#0a225c"/></svg>
+ </div>
+ <div class="summary"><h3>${t("O que está incluído", "What’s included")}</h3>${t(
+   [
+     "Aulas gravadas para estudar no seu ritmo",
+     "Conversação ao vivo com a sua turma",
+     "Acesso à comunidade de alunos",
+   ],
+   [
+     "Recorded lessons at your own pace",
+     "Live conversation with your group",
+     "Access to the student community",
+   ],
+ )
+   .map((x) => `<p>✓　${x}</p>`)
+   .join("")}
+ <div id="price" aria-live="polite">${resumo(atual)}</div></div></section>
+ ${card(`<h2>${t("Faça sua matrícula", "Enroll now")}</h2><p>${t("Simulação da página de pagamento. Use apenas dados fictícios.", "Checkout simulation. Use fictional details only.")}</p>` + form("pay", campos, t("Pagar (simulação)", "Pay (simulation)")))}
+ </div>`;
+};
 function pagamento(o) {
   return sel("metodo", t("Forma de pagamento", "Payment method"), [
     ...(o.n === 1 || o.ambos
@@ -242,7 +264,11 @@ function pagamento(o) {
     ["Cartão", t("Cartão", "Card") + (o.n > 1 ? " · " + preco({ ...o, ambos: false }) : "")],
   ]);
 }
-changes.oferta = (id) => ($("#paymethod").innerHTML = pagamento(oferta(id) || vitrine(db)[0]));
+changes.oferta = (id) => {
+  const o = oferta(id) || vitrine(db)[0];
+  $("#paymethod").innerHTML = pagamento(o);
+  $("#price").innerHTML = resumo(o);
+};
 async function hash(s) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -270,12 +296,45 @@ forms.pay = async (v) => {
   done();
   modal(
     t("Acesso de ", "Access for ") + esc(nome) + t(" liberado automaticamente", " automatically granted"),
-    `<p>${t("Prévia do e-mail de boas-vindas", "Welcome email preview")} · ${esc(v.email)}</p><h3>${t("Que bom ter você aqui!", "Welcome!")}</h3><p>${t("Entre na comunidade com seu CPF ou e-mail e a senha que criou. Faça a autoavaliação para encontrar sua turma.", "Sign in with your CPF or email and the password you created. Take the self-assessment to find your group.")}</p>${link("login", t("Entrar na comunidade", "Join the community"))} ${link("level", t("Autoavaliação", "Self-assessment"), "ghost")}`,
+    `<p>${t("Prévia do e-mail de boas-vindas", "Welcome email preview")} · ${esc(v.email)}</p><h3>${t("Que bom ter você aqui!", "Welcome!")}</h3><p>${t("Entre na comunidade com seu CPF ou e-mail e a senha que criou. Faça a autoavaliação para encontrar sua turma.", "Sign in with your CPF or email and the password you created. Take the self-assessment to find your group.")}</p>${link("login", t("Entrar na comunidade", "Join the community"))}`,
   );
 };
+
 pages.login = () =>
-  `<div class="feed">${card(`<h2>${t("Acesse a comunidade", "Access the community")}</h2><p>${t("Senha dos exemplos: demo123 · Cadastro antigo: diego.alves@exemplo.com", "Example password: demo123 · Legacy account: diego.alves@exemplo.com")}</p>` + form("login", input("login", t("CPF ou e-mail", "CPF or email"), aluno().email) + senha(aluno().senha ? "" : "demo123"), t("Entrar", "Sign in")))}</div>`;
+  `<div class="signin">${card(
+    `<h1>${t("Entrar na comunidade", "Sign in")}</h1>
+ <div class="tabs">${link("login", t("Aluno", "Student"), "current")}${link("team", t("Equipe", "Team"), "ghost")}</div>` +
+      form(
+        "login",
+        input("login", t("CPF ou e-mail", "CPF or email"), aluno().email) +
+          senha(aluno().senha ? "" : "demo123"),
+        t("Entrar", "Sign in"),
+      ) +
+      `<details><summary>${t("Testar com um aluno fictício", "Try a demo student")}</summary>${sel("exampleStudent", t("Conta de demonstração", "Demo account"), [["", t("Escolha um exemplo", "Choose an example")], ...db.alunos.filter((a) => !a.senha && acesso(a)).map((a) => [a.id, a.nome + " · " + a.nivel])])}</details>`,
+  )}</div>`;
+changes.exampleStudent = (id) => {
+  if (!id) return;
+  $("#login [name=login]").value = aluno(id).email;
+  $("#login [name=senha]").value = "demo123";
+};
+pages.team = () =>
+  `<div class="signin">${card(
+    `<h1>${t("Acesso da equipe", "Staff sign-in")}</h1>
+ <div class="tabs">${link("login", t("Aluno", "Student"), "ghost")}${link("team", t("Equipe", "Team"), "current")}</div>
+ <p>${t("Conta de demonstração da equipe de atendimento.", "Demo account for support staff.")}</p>` +
+      form(
+        "staff",
+        input("email", "E-mail", "equipe@exemplo.com", "readonly") + senha("admin123"),
+        t("Entrar como equipe", "Sign in as staff"),
+      ),
+  )}</div>`;
+forms.staff = (v) => {
+  if (v.senha !== "admin123") return toast(t("Confira a senha de demonstração.", "Check the demo password."));
+  ctx.role = 2;
+  go("offers");
+};
 function entrar(a) {
+  ctx.role = 1;
   trocar(a.id);
   a.ultimo = hoje;
   log(a.id, ["Entrou na comunidade", "Signed in"]);

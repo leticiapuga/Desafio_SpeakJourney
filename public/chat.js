@@ -17,7 +17,6 @@ import {
   data,
   badge,
   aluno,
-  trocar,
   log,
   salvar,
   refresh,
@@ -31,20 +30,11 @@ salvar();
 const ia = t("IA", "AI"),
   lia = "Lia · " + t("Assistente de IA", "AI assistant");
 function conversa(a) {
-  return `<div class="messages" aria-live="polite">${a.mensagens.map((m) => `<div class="bubble ${m.por ? "" : "mine"}"><div class="line">${m.por === "Lia" ? badge("✦ " + ia, "Flow") : avatar(m.por || a.nome)}<b>${esc(m.por || a.nome)}</b></div>${esc(tr(m.texto))} ${m.link ? link(m.link, m.link === "live" ? t("Abrir aula", "Open class") : t("Meu nível", "My level"), "ghost") : ""}</div>`).join("") || `<p>${t("Escreva sua dúvida sobre o curso.", "Ask a question about your course.")}</p>`}${ctx.typing === a.id ? badge(t("Lia está digitando…", "Lia is typing…")) : ""}</div>`;
+  return `<div class="messages" aria-live="polite">${a.mensagens.map((m) => `<div class="bubble ${m.por ? "" : "mine"}"><div class="line">${m.por === "Lia" ? badge("✦ " + ia, "Flow") : avatar(m.por || a.nome)}<b>${esc(m.por || a.nome)}</b></div>${esc(tr(m.texto))} ${ctx.role === 1 && m.link ? link(m.link, m.link === "live" ? t("Abrir aula", "Open class") : t("Meu nível", "My level"), "ghost") : ""}</div>`).join("") || `<p>${t("Escreva sua dúvida sobre o curso.", "Ask a question about your course.")}</p>`}${ctx.typing === a.id ? badge(t("Lia está digitando…", "Lia is typing…")) : ""}</div>`;
 }
 pages.chat = () => {
   const a = aluno();
-  return `<div class="inbox">${card(
-    `<h3>${t("Conversas", "Conversations")}</h3><div class="contacts">${db.alunos
-      .filter((b) => b.mensagens.length || b === a)
-      .map((b) => btn("selectChat", avatar(b.nome) + esc(b.nome), b.id, b === a ? "chosen" : "ghost"))
-      .join("")}</div>`,
-  )}${card(`<div class="row"><h2>${lia}</h2>${badge(aberto(db, a) ? t("Com a equipe", "With staff") : t("Simulação", "Simulation"))}</div>` + conversa(a) + form("ask", `<input name="question" placeholder="${t("Escreva uma mensagem", "Write a message")}" required maxlength="800" autocomplete="off" ${ctx.typing ? "disabled" : ""}>`, t("Enviar", "Send")))}</div>`;
-};
-actions.selectChat = (id) => {
-  trocar(id);
-  refresh();
+  return `<div class="feed">${card(`<div class="row"><h2>${lia}</h2>${badge(aberto(db, a) ? t("Com a equipe", "With staff") : t("Simulação", "Simulation"))}</div>` + conversa(a) + form("ask", `<input name="question" placeholder="${t("Escreva uma mensagem", "Write a message")}" required maxlength="800" autocomplete="off" ${ctx.typing ? "disabled" : ""}>`, t("Enviar", "Send")))}</div>`;
 };
 forms.ask = async ({ question }) => {
   const a = aluno(),
@@ -136,7 +126,6 @@ actions.case = (i) => {
 forms.answer = (v) => {
   const c = db.tickets[ctx.case];
   if (enviar(db, c, v.reply)) {
-    trocar(c.id);
     log(c.id, ["Célia respondeu e resolveu o caso", "Célia replied and resolved the case"]);
     done(t("Resposta enviada · Caso resolvido", "Reply sent · Case resolved"));
   }

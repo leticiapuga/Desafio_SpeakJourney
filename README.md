@@ -4,7 +4,7 @@ Projeto de Letícia Puga para o processo seletivo de Analista de Tech e IA da Sp
 
 **[Abrir a demonstração na Vercel](https://desafio-speakjourney.vercel.app/)**
 
-Use **Ver como** para alternar entre visitante, aluno, equipe e professor. Os dados são fictícios e a data da simulação é 15/12/2026. A Lia consulta respostas editáveis por palavras-chave. Compras, mensagens e aulas são simuladas. Use apenas dados de teste. **Recomeçar do zero** restaura a demonstração neste navegador.
+A página inicial simula a matrícula. Em **Entrar**, escolha **Aluno** ou **Equipe** e use os dados de demonstração já preenchidos. **Sair** volta à página de compra. Os dados são fictícios e a data da simulação é 15/12/2026. A Lia consulta respostas editáveis por palavras-chave. Compras, mensagens e aulas são simuladas. Use apenas dados de teste. **Recomeçar do zero** restaura a demonstração neste navegador.
 
 ## Como rodar
 

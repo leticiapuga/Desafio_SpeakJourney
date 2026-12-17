@@ -21,7 +21,6 @@ import {
   data,
   badge,
   aluno,
-  trocar,
   lang,
   log,
   refresh,
@@ -174,68 +173,37 @@ actions.invite = () => {
   }
   done(t("Convites enviados", "Invitations sent"));
 };
-actions.switchView = (v) => {
-  ctx.role = +v;
-  refresh();
-};
-changes.teacher = (v) => {
-  ctx.prof = +v;
-  refresh();
-};
 pages.schedule = () => {
   const lista = fila(db),
-    slots = agenda(db),
-    equipe = ctx.role === 2;
+    slots = agenda(db);
   const wait = lista.length ? Math.round(lista.reduce((n, a) => n + dias(a.pedido), 0) / lista.length) : 0;
   const avisos = db.alunos.filter((a) => a.resultado && acesso(a));
-  const registros = equipe
-    ? lista.map((a) => ({ a, s: slots.find((s) => s.a === a) }))
-    : slots.filter((s) => s.prof === ctx.prof && s.data === hoje).map((s) => ({ a: s.a, s }));
+  const registros = lista.map((a) => ({ a, s: slots.find((s) => s.a === a) }));
   return (
-    `<div class="row">${btn("switchView", equipe ? t("Ver como professor", "Teacher view") : t("Ver como equipe", "Team view"), equipe ? 3 : 2, "ghost")}${
-      equipe
-        ? btn("config", ajustar)
-        : sel(
-            "teacher",
-            t("Professor", "Teacher"),
-            db.prof.map((p, i) => [i, p.nome]),
-            ctx.prof,
-          )
-    }</div>` +
+    `<div class="row">${btn("config", ajustar)}${btn("campaign", convite, "", "ghost")}</div>` +
     stats([
       [t("Avaliações por semana", "Assessments per week"), capacidade(db)],
       [t("Espera média na fila", "Average queue wait"), wait + t(" dias", " days")],
       [t("Na fila", "Waiting"), lista.length],
     ]) +
-    (equipe
-      ? avisos
-          .map((a) =>
-            card(
-              `<h3>${t("Mover ", "Move ") + esc(a.nome) + t(" para o ", " to ") + a.resultado.nivel} Group</h3><p>${esc(a.resultado.nota)}</p>${btn("move", t("Confirmar mudança", "Confirm change"), a.id)}`,
-              "warn",
-            ),
-          )
-          .join("")
-      : "") +
+    avisos
+      .map((a) =>
+        card(
+          `<h3>${t("Mover ", "Move ") + esc(a.nome) + t(" para o ", " to ") + a.resultado.nivel} Group</h3><p>${esc(a.resultado.nota)}</p>${btn("move", t("Confirmar mudança", "Confirm change"), a.id)}`,
+          "warn",
+        ),
+      )
+      .join("") +
     card(
-      `<div class="row"><h2>${equipe ? t("Fila de avaliação", "Assessment queue") : t("Agenda do dia", "Today’s schedule")}</h2>${badge(data(hoje) + " · " + db.duracao + " min")}${db.pico ? badge(t("Período de pico", "Peak period"), "soon") : ""}</div><br>` +
+      `<div class="row"><h2>${t("Fila de avaliação", "Assessment queue")}</h2>${badge(data(hoje) + " · " + db.duracao + " min")}${db.pico ? badge(t("Período de pico", "Peak period"), "soon") : ""}</div><br>` +
         registros
           .map(
             ({ a, s }) =>
-              `<div class="session row"><div><b>${esc(a.nome)}</b> ${nivel(a.nivel)} ${badge(a.rapido ? rapido : a.progresso >= 80 ? t("Curso concluído", "Course completed") : t("Por espera", "Wait time"))}<p>${slot(s)}</p></div>${equipe ? data(a.pedido) : btn("result", t("Registrar resultado", "Record result"), a.id)}</div>`,
+              `<div class="session row"><div><b>${esc(a.nome)}</b> ${nivel(a.nivel)} ${badge(a.rapido ? rapido : a.progresso >= 80 ? t("Curso concluído", "Course completed") : t("Por espera", "Wait time"))}<p>${slot(s)}</p></div>${s?.data !== hoje ? data(a.pedido) : btn("result", t("Registrar resultado", "Record result"), a.id)}</div>`,
           )
           .join("") +
         (registros.length ? "" : t("Nenhuma avaliação disponível.", "No assessments available.")),
-    ) +
-    (equipe
-      ? btn("campaign", convite)
-      : avisos.length
-        ? btn(
-            "switchView",
-            t("Ver confirmações pendentes", "View pending confirmations") + " · " + avisos.length,
-            2,
-          )
-        : "")
+    )
   );
 };
 actions.result = (id) => {
@@ -258,7 +226,7 @@ actions.result = (id) => {
     a.avaliado = true;
     a.rapido = false;
     log(id, ["Resultado · " + v.nivel + " · " + v.nota, "Result · " + v.nivel + " · " + v.nota]);
-    done(t("Equipe avisada", "Team notified"));
+    done(t("Resultado registrado. Confirme o grupo acima.", "Result saved. Confirm the group above."));
   };
 };
 actions.move = (id) => {
@@ -285,7 +253,7 @@ pages.live = () => {
     return `<div class="day ${dataAula === hoje ? "today" : ""}"><b>${d}</b>${niveis.map((n) => btn("class", `<span>${aula(n)} · ${horario[n]}</span><i>${n}</i>`, dataAula + "/" + n, n)).join("")}</div>`;
   }).join("");
   return (
-    `<div class="row">${sel("viewLevel", t("Ver como aluno Base, Flow ou Peak", "View as a Base, Flow or Peak student"), grupos, a.nivel)}<div>${esc(a.nome)} ${nivel(a.nivel)}</div></div>` +
+    `<div class="row"><div>${esc(a.nome)} ${nivel(a.nivel)}</div></div>` +
     card(
       `<div class="row"><h2>${mes.toLocaleDateString(lang, { month: "long", year: "numeric" })}</h2><div class="line">${btn("month", "‹", "-1", "ghost")}${btn("month", t("Hoje", "Today"), "0", "ghost")}${btn("month", "›", "1", "ghost")}</div></div><div class="calendar">${semana.map((n) => `<b>${n}</b>`).join("")}${celulas}</div>`,
       "month",
@@ -296,11 +264,7 @@ actions.month = (v) => {
   ctx.mes = +v ? (ctx.mes || 0) + Number(v) : 0;
   refresh();
 };
-changes.viewLevel = (n) => {
-  const a = db.alunos.find((a) => a.nivel === n && acesso(a));
-  if (a) trocar(a.id);
-  refresh();
-};
+
 actions.class = (key) => {
   const [dataAula, n] = key.split("/"),
     a = aluno();

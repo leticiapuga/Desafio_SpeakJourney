@@ -1,6 +1,6 @@
 # SpeakJourney
 
-Protótipo independente para processo seletivo. Use apenas dados fictícios e avatares de iniciais. A interface em português e inglês usa pares de textos em t e tr. Preserve a navegação por perfil e confira a versão móvel.
+Protótipo independente para processo seletivo. Use apenas dados fictícios e avatares de iniciais. A interface em português e inglês usa pares de textos em t e tr. A página de compra é pública. O login simulado separa Aluno e Equipe. A equipe registra e confirma avaliações. Preserve a navegação por perfil e confira a versão móvel.
 
 ## Arquitetura
 
