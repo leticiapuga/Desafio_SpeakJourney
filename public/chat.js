@@ -30,7 +30,9 @@ salvar();
 const ia = t("IA", "AI"),
   lia = "Lia · " + t("Assistente de IA", "AI assistant");
 function conversa(a) {
-  return `<div class="messages" aria-live="polite">${a.mensagens.map((m) => `<div class="bubble ${m.por ? "" : "mine"}"><div class="line">${m.por === "Lia" ? badge("✦ " + ia, "Flow") : avatar(m.por || a.nome)}<b>${esc(m.por || a.nome)}</b></div>${esc(tr(m.texto))} ${ctx.role === 1 && m.link ? link(m.link, m.link === "live" ? t("Abrir aula", "Open class") : t("Meu nível", "My level"), "ghost") : ""}</div>`).join("") || `<p>${t("Escreva sua dúvida sobre o curso.", "Ask a question about your course.")}</p>`}${ctx.typing === a.id ? badge(t("Lia está digitando…", "Lia is typing…")) : ""}</div>`;
+  // Na fila, tanto a Lia quanto a atendente falam em nome da escola.
+  const enviada = (m) => (ctx.role === 2 ? Boolean(m.por) : !m.por);
+  return `<div class="messages" aria-live="polite">${a.mensagens.map((m) => `<div class="bubble ${enviada(m) ? "mine" : ""}"><div class="line">${m.por === "Lia" ? badge("✦ " + ia, "Flow") : avatar(m.por || a.nome)}<b>${esc(m.por || a.nome)}</b></div>${esc(tr(m.texto))} ${ctx.role === 1 && m.link ? link(m.link, m.link === "live" ? t("Abrir aula", "Open class") : t("Meu nível", "My level"), "ghost") : ""}</div>`).join("") || `<p>${t("Escreva sua dúvida sobre o curso.", "Ask a question about your course.")}</p>`}${ctx.typing === a.id ? badge(t("Lia está digitando…", "Lia is typing…")) : ""}</div>`;
 }
 pages.chat = () => {
   const a = aluno();

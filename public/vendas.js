@@ -1,4 +1,4 @@
-import { hoje, niveis, mascara, normal, nums, risco, status, acesso, ativos } from "./dados.js";
+import { hoje, mascara, normal, nums, acesso } from "./dados.js";
 import {
   $,
   t,
@@ -16,20 +16,15 @@ import {
   sel,
   input,
   form,
-  avatar,
   esc,
   card,
-  prog,
   data,
   badge,
   aluno,
   trocar,
-  historico,
-  buscar,
   toast,
   log,
   done,
-  stats,
   table,
   nomeStatus,
 } from "./ui.js";
@@ -51,7 +46,7 @@ import {
   lerEvento,
 } from "./acesso.js";
 const reais = (v) => (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const preco = (o) =>
+export const preco = (o) =>
   !o.valor
     ? t("Preço a confirmar", "Price pending")
     : (o.n === 1 || o.ambos ? reais(o.valor) + t(" à vista", " upfront") : "") +
@@ -363,248 +358,6 @@ forms.login = async (v) => {
   };
 };
 
-const alerta = (a) => ativos(a) && risco(a);
-const situacaoAluno = (a) => (status(a) === "active" ? "current" : status(a));
-const etiquetas = (a) =>
-  estado(situacaoAluno(a)) +
-  (alerta(a) ? " " + estado("risk") : "") +
-  (a.reembolso
-    ? `<small>${t("Removido automaticamente em ", "Automatically removed on ") + data(a.reembolso)}</small>`
-    : "");
-const filtros = { q: "", s: "", l: "", o: "" };
-const titulos = t(
-  [
-    "Nome",
-    "Status",
-    "Ações",
-    "E-mail",
-    "CPF",
-    "Oferta",
-    "Compra",
-    "Válido até",
-    "Nível",
-    "Progresso",
-    "Aulas em 30 dias",
-    "Último acesso",
-  ],
-  [
-    "Name",
-    "Status",
-    "Actions",
-    "Email",
-    "CPF",
-    "Offer",
-    "Purchase",
-    "Valid until",
-    "Level",
-    "Progress",
-    "Classes in 30 days",
-    "Last visit",
-  ],
-);
-const rotulos = {
-  renew: ["Oferecer renovação", "Offer renewal"],
-  next: ["Oferecer o próximo nível", "Offer next level"],
-  motivate: ["Enviar mensagem de incentivo", "Send encouragement"],
-};
-const nomes = Object.fromEntries(Object.entries(rotulos).map(([k, r]) => [k, tr(r)]));
-function opcoes(a) {
-  const s = status(a);
-  return ["soon", "expired"].includes(s)
-    ? btn("message", nomes.renew, a.id + " renew", "ghost") +
-        (s === "expired"
-          ? (a.nivel !== "Peak" ? btn("message", nomes.next, a.id + " next", "ghost") : "") +
-            btn("revoke", t("Remover do grupo", "Remove from group"), a.id, "danger")
-          : "")
-    : "";
-}
-actions.revoke = (id) => {
-  if (confirm(t("Remover do grupo?", "Remove from group?"))) {
-    aluno(id).removido = true;
-    log(id, ["Acesso vencido removido pela equipe", "Expired access removed by team"]);
-    done();
-  }
-};
-actions.message = (key) => {
-  const [id, tipo] = key.split(" "),
-    a = aluno(id);
-  const msg =
-    t("Oi, ", "Hi, ") +
-    a.nome.split(" ")[0] +
-    "! " +
-    {
-      renew: t(
-        "Que tal continuar com a gente? Posso te mostrar as opções de renovação?",
-        "Would you like to continue? Can I share our renewal options?",
-      ),
-      next: t(
-        "Quer conhecer a próxima turma e ver como funciona a avaliação?",
-        "Would you like to learn about the next group and assessment?",
-      ),
-      motivate: t(
-        "Sentimos sua falta! Posso te ajudar a encontrar uma aula que caiba na sua rotina?",
-        "We miss you! Can I help you find a class that fits your schedule?",
-      ),
-    }[tipo];
-  modal(
-    nomes[tipo],
-    form("out", `<textarea name="texto" required>${esc(msg)}</textarea>`, t("Enviar", "Send")),
-  );
-  forms.out = (v) => {
-    log(
-      id,
-      rotulos[tipo].map((label) => label + " · " + v.texto),
-    );
-    done(t("Mensagem enviada na simulação", "Simulated message sent"));
-  };
-};
-const filtrados = () =>
-  db.alunos.filter(
-    (a) =>
-      buscar(a, filtros.q) &&
-      (!filtros.s || (filtros.s === "risk" ? alerta(a) : situacaoAluno(a) === filtros.s)) &&
-      (!filtros.l || a.nivel === filtros.l) &&
-      (!filtros.o || a.oferta === filtros.o),
-  );
-const valores = (a) => [
-  a.email,
-  a.cpf || "—",
-  a.oferta || "—",
-  data(a.compra),
-  data(a.fim),
-  a.nivel,
-  a.progresso + "%",
-  a.aulas,
-  a.ultimo ? data(a.ultimo) : t("Nunca", "Never"),
-];
-const listagem = () =>
-  table(
-    titulos,
-    filtrados().map((a) => [
-      btn("find", esc(a.nome), a.id, "ghost"),
-      etiquetas(a),
-      opcoes(a) + (alerta(a) ? btn("message", nomes.motivate, a.id + " motivate", "ghost") : ""),
-      ...valores(a).map(esc),
-    ]),
-  );
-const busca = (n, v) => input(n, t("Nome, e-mail ou CPF", "Name, email or CPF"), v, 'type="search"');
-pages.report = () => {
-  const count = (f) => db.alunos.filter(f).length;
-  const filtro = (k, label, items) => sel(k, label, [["", t("Todos", "All")], ...items], filtros[k]);
-  return (
-    stats(
-      t(
-        [
-          "Alunos ativos",
-          "Vencem em até 7 dias",
-          "Vencidos aguardando ação",
-          "Reembolsados · Remoção automática",
-          "Em risco de desistência",
-        ],
-        [
-          "Active students",
-          "Expire within 7 days",
-          "Expired · Awaiting action",
-          "Refunded · Auto-removed",
-          "At risk of dropping out",
-        ],
-      ).map((x, i) => [
-        x,
-        count(
-          [ativos, (a) => status(a) === "soon", (a) => status(a) === "expired", (a) => !!a.reembolso, alerta][
-            i
-          ],
-        ),
-      ]),
-    ) +
-    card(
-      `<div class="row"><p>${t("Atualizado automaticamente a cada evento", "Updated automatically after each event")}</p>${btn("csv", t("Baixar CSV", "Download CSV"))}</div><div class="grid">${busca("q", filtros.q)}${filtro(
-        "s",
-        "Status",
-        ["current", "soon", "expired", "risk", "pending", "removed", "refund", "unknown"].map((s) => [
-          s,
-          nomeStatus(s),
-        ]),
-      )}${filtro(
-        "l",
-        t("Nível", "Level"),
-        niveis.map((n) => [n, n]),
-      )}${filtro(
-        "o",
-        t("Oferta", "Offer"),
-        [...new Set(db.alunos.map((a) => a.oferta).filter(Boolean))].map((n) => [n, n]),
-      )}</div><div id="rows">${listagem()}</div>`,
-    )
-  );
-};
-for (const k in filtros)
-  changes[k] = (v) => {
-    filtros[k] = v;
-    $("#rows").innerHTML = listagem();
-  };
-actions.csv = () => {
-  const rows = [
-    titulos.filter((_, i) => i !== 2),
-    ...filtrados().map((a) => [
-      a.nome,
-      nomeStatus(situacaoAluno(a)) + (alerta(a) ? " · " + nomeStatus("risk") : ""),
-      ...valores(a),
-    ]),
-  ];
-  const csv = rows
-    .map((r) =>
-      r
-        .map(
-          (x) =>
-            '"' +
-            String(x)
-              .replace(/^\s*[=+@-]/, "'$&")
-              .replaceAll('"', '""') +
-            '"',
-        )
-        .join(";"),
-    )
-    .join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv" }));
-  a.download = "SpeakJourney.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-function ficha(a) {
-  return (
-    card(
-      `<div class="row"><div class="line">${avatar(a.nome)}<h2>${esc(a.nome)}</h2></div>${etiquetas(a)}</div><p>${esc(a.email)} · CPF ${esc(a.cpf || "—")} ${esc(a.telefone)}</p>${a.outro ? `<p>${t("Outro e-mail", "Other email")}: ${esc(a.outro)}</p>` : ""}<div class="grid">${valores(
-        a,
-      )
-        .slice(2)
-        .map((v, i) => `<div><small>${titulos[i + 5]}</small><br><b>${esc(v)}</b></div>`)
-        .join(
-          "",
-        )}</div><p>${acesso(a) ? a.nivel + " Group" : t("Sem grupo", "No group")} · ${esc(a.plataforma)} ${a.valor ? preco(a) : ""}</p>${prog(a.progresso)}`,
-    ) +
-    card(
-      `<h3>${t("Atendimentos", "Conversations")}</h3>${a.mensagens.map((m) => `<p><b>${esc(m.por || a.nome)}</b> · ${esc(tr(m.texto))}</p>`).join("") || "—"}`,
-    ) +
-    card(`<h3>${t("Histórico", "History")}</h3>` + historico(db.log.filter((r) => r.id === a.id)))
-  );
-}
-const resultados = (q) => {
-  const list = db.alunos.filter((a) => buscar(a, q));
-  return list.length === 1
-    ? ficha(list[0])
-    : card(
-        table(
-          t(["Aluno", "E-mail", "CPF", "Situação"], ["Student", "Email", "CPF", "Status"]),
-          list.map((a) => [btn("find", esc(a.nome), a.id, "ghost"), esc(a.email), esc(a.cpf), etiquetas(a)]),
-        ),
-      );
-};
-pages.students = () => busca("lookup", ctx.query) + `<div id="hits">${resultados(ctx.query || "")}</div>`;
-changes.lookup = (q) => {
-  ctx.query = q;
-  $("#hits").innerHTML = resultados(q);
-};
 const exemplos = [
   [
     "C",

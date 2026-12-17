@@ -1,3 +1,4 @@
+import "./relatorio.js";
 import "./nivel.js";
 import "./chat.js";
 import "./vendas.js";
