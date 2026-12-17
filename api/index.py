@@ -65,6 +65,12 @@ def _erro_de_validacao(_: Request, erro: RequestValidationError) -> JSONResponse
     )
 
 
+@app.get("/api/comunidade")
+def comunidade() -> dict[str, Any]:
+    """A simulação aplica a política nova de vencimentos no navegador."""
+    return SEED.model_dump(mode="json")
+
+
 @app.get("/api/seed")
 def seed() -> dict[str, Any]:
     return _saida(SEED)

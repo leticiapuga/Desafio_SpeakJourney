@@ -1,12 +1,14 @@
-﻿# Central de Acesso e Suporte - SpeakJourney
+# SpeakJourney · Protótipo do desafio
 
-Protótipo desenvolvido para o desafio do processo seletivo de Analista de Tech e IA da SpeakJourney. Com dados fictícios, o sistema cruza compras e cadastros da comunidade para identificar problemas de acesso e ajudar a equipe no atendimento aos alunos.
+Projeto de Letícia Puga para o processo seletivo de Analista de Tech e IA da SpeakJourney. A demonstração reúne compra e acesso, suporte e acompanhamento de nível e participação nas aulas.
 
-**[Acessar e testar o protótipo na Vercel](https://desafio-speakjourney.vercel.app/)**
+**[Abrir a demonstração na Vercel](https://desafio-speakjourney.vercel.app/)**
+
+Use **Ver como** para alternar entre visitante, aluno, equipe e professor. Os dados são fictícios e a data da simulação é 15/12/2026. A Lia consulta respostas editáveis por palavras-chave. Compras, mensagens e aulas são simuladas. Use apenas dados de teste. **Recomeçar do zero** restaura a demonstração neste navegador.
 
 ## Como rodar
 
-O projeto usa Python 3.12. Abra o PowerShell na pasta do projeto e execute:
+Com Python 3.12, abra o PowerShell na pasta do projeto e execute
 
 ```powershell
 python -m venv .venv
@@ -14,4 +16,4 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn api.index:app --reload
 ```
 
-Abra [http://localhost:8000](http://localhost:8000) no navegador.
+Abra [localhost:8000](http://localhost:8000).
