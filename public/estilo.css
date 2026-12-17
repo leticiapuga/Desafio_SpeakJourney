@@ -243,6 +243,18 @@ dialog {
 dialog::backdrop {
   background: #071c4980;
 }
+.dialog-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+.dialog-heading button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 21px;
+}
 h1,
 h2,
 h3,

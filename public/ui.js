@@ -104,7 +104,10 @@ export function toast(text) {
 export const dialog = $("dialog");
 export function modal(title, body) {
   document.body.append($("#toast"));
-  dialog.innerHTML = `<div class="row"><h2>${title}</h2>${btn("close", "×", "", "ghost")}</div>${body}`;
+  dialog.innerHTML = `<div class="dialog-heading">
+    <h2>${title}</h2>
+    <button type="button" class="ghost" data-act="close" aria-label="${t("Fechar", "Close")}">×</button>
+  </div>${body}`;
   if (!dialog.open) dialog.showModal();
 }
 export const actions = { close: () => dialog.close() },

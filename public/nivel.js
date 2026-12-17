@@ -254,14 +254,17 @@ actions.move = (id) => {
 };
 const aula = (n) => t("Aula " + n, n + " class");
 pages.live = () => {
-  const a = aluno(),
-    mes = new Date(2026, 11 + (ctx.mes || 0), 1);
+  const a = aluno();
+  if (!acesso(a)) return card(indisponivel);
+  const n = a.nivel;
+  const mes = new Date(2026, 11 + (ctx.mes || 0), 1);
   const total = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
   const celulas = Array.from({ length: mes.getDay() + total }, (_, j) => {
     const d = j - mes.getDay() + 1;
     if (d < 1) return "<div></div>";
     const dataAula = new Date(Date.UTC(mes.getFullYear(), mes.getMonth(), d)).toISOString().slice(0, 10);
-    return `<div class="day ${dataAula === hoje ? "today" : ""}"><b>${d}</b>${niveis.map((n) => btn("class", `<span>${aula(n)} · ${horario[n]}</span><i>${n}</i>`, dataAula + "/" + n, n)).join("")}</div>`;
+    const encontro = btn("class", `<span>${aula(n)} · ${horario[n]}</span><i>${n}</i>`, dataAula + "/" + n, n);
+    return `<div class="day ${dataAula === hoje ? "today" : ""}"><b>${d}</b>${encontro}</div>`;
   }).join("");
   return (
     `<div class="row"><div>${esc(a.nome)} ${nivel(a.nivel)}</div></div>` +
